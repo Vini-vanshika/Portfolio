@@ -1,0 +1,333 @@
+@font-face {
+  font-family: "Averia Serif Libre";
+  src: url("../assets/fonts/averia-serif-libre-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Averia Serif Libre";
+  src: url("../assets/fonts/averia-serif-libre-latin-700-normal.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+
+:root {
+  --pine: #1F3D33;
+  --cream: #EDEAE0;
+  --honey: #E8B25C;
+  --lake: #8FAFC4;
+  --plum: #8B6BAE;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { background: var(--pine); -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  color: var(--pine);
+  font-family: "Averia Serif Libre", Georgia, serif;
+  font-size: 1.125rem;
+  line-height: 1.45;
+}
+
+img { display: block; }
+a { color: inherit; }
+
+/* ------------------------------------------------------------------ Scene
+   The scene always fills the screen. Positions are percentages of it;
+   sizes use --u, one unit of a 900-high (wide) or 1600-high (tall) drawing,
+   so houses never distort while the land stretches to fit.               */
+
+.scene {
+  --u: min(100cqh / 900, 100cqw / 1180);
+  container-type: size;
+  position: relative;
+  height: 100vh;
+  height: 100svh;
+  min-height: 400px;
+  overflow: hidden;
+}
+
+.backdrop, .backdrop > * { position: absolute; }
+.backdrop { inset: 0; }
+
+.sky { inset: 0; width: 100%; height: 100%; }
+.sun {
+  left: 71%; top: 36%;
+  width: calc(620 * var(--u));
+  transform: translate(-50%, -50%);
+}
+.cloud { width: calc(230 * var(--u)); }
+.cloud-1 { left: 47%; top: 9%; }
+.cloud-2 { left: 83%; top: 17%; width: calc(170 * var(--u)); }
+.hills { left: 0; top: 31%; width: 100%; height: 21%; }
+.pines-far {
+  left: 0; right: 0; top: 39%; height: 11%;
+  background: url("../assets/illustrations/pines-far.svg") 50% 100% / auto 100% repeat-x;
+}
+.lake { left: 0; top: 49.5%; width: 100%; height: 19%; }
+.glints {
+  left: 71%; top: 50%;
+  width: calc(190 * var(--u)); height: 14%;
+  transform: translateX(-50%);
+}
+.pines-left  { left: 0;  bottom: 40%; height: 34%; }
+.pines-right { right: 0; bottom: 41%; height: 40%; }
+.meadow, .path {
+  inset: 53.33% 0 0;
+  background: 0 0 / 100% 100% no-repeat;
+}
+.meadow { background-image: url("../assets/illustrations/meadow-wide.svg"); }
+.path   { background-image: url("../assets/illustrations/path-wide.svg"); }
+.pine-foreground { right: calc(-95 * var(--u)); bottom: -3%; height: 46%; }
+.wildflowers {
+  position: absolute;
+  left: 60%; bottom: -1%;
+  width: calc(430 * var(--u));
+  pointer-events: none;
+}
+
+.intro {
+  position: absolute;
+  left: max(4.5%, env(safe-area-inset-left));
+  top: 6%;
+  width: max(21rem, calc(540 * var(--u)));
+}
+h1 {
+  margin: 0;
+  font-size: max(1.6rem, calc(66 * var(--u)));
+  line-height: 1.02;
+  letter-spacing: -.015em;
+  text-wrap: balance;
+}
+.intro p {
+  margin: .6em 0 0;
+  max-width: 27em;
+  font-size: max(.9rem, calc(21 * var(--u)));
+  line-height: 1.35;
+}
+
+/* --------------------------------------------------------------- Cottages */
+
+.cottage {
+  --size: calc(var(--w) * var(--u));
+  position: absolute;
+  left: calc(var(--x) - var(--size) / 2);
+  top: calc(var(--y) - var(--size) * .95);
+  width: var(--size);
+  height: var(--size);
+  border-radius: 14%;
+  text-decoration: none;
+  /* only the drawn parts are clickable, so neighbours never block each other */
+  pointer-events: none;
+}
+.cottage > * { pointer-events: auto; }
+
+.gaming    { --x: 33%; --y: 78%;   --w: 290; --win-x: 64%; --win-y: 80.5%; --bub-x: 27%; --bub-y: -17%; }
+.fintech   { --x: 56%; --y: 65.5%; --w: 265; --win-x: 63.5%; --win-y: 76%; --bub-x: 78%; --bub-y: -8%; }
+.ecommerce { --x: 81%; --y: 80%;   --w: 305; --win-x: 37.5%; --win-y: 78%; --bub-x: 64%; --bub-y: -13%; }
+
+.house { width: 100%; height: 100%; transform-origin: 50% 95%; transition: transform .35s cubic-bezier(.3, 1.6, .5, 1); }
+.glow {
+  position: absolute;
+  left: var(--win-x); top: var(--win-y);
+  width: 62%;
+  translate: -50% -50%;
+  opacity: .6;
+  transition: opacity .3s;
+  pointer-events: none;
+}
+
+.plaque {
+  position: absolute;
+  left: 50%; top: 94%;
+  transform: translateX(-50%);
+  padding: .22em .85em .3em;
+  border: 2px solid var(--pine);
+  border-radius: 999px;
+  background: var(--cream);
+  font-weight: 700;
+  font-size: max(.9rem, calc(25 * var(--u)));
+  line-height: 1.2;
+  white-space: nowrap;
+  transition: background-color .2s;
+}
+
+.bubble {
+  position: absolute;
+  left: var(--bub-x); top: var(--bub-y);
+  width: 46%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+}
+.bubble img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.bubble .icon { z-index: 1; inset: 23%; width: 54%; height: 54%; }
+.bubble .burst { inset: -25%; width: 150%; height: 150%; opacity: 0; pointer-events: none; }
+
+.cottage:hover .plaque, .cottage:focus-visible .plaque { background: var(--honey); }
+.cottage:hover .glow, .cottage:focus-visible .glow { opacity: 1; }
+
+/* Two-tone ring stays visible on sky, grass and water alike */
+:focus-visible {
+  outline: 3px solid var(--pine);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px var(--cream), 0 0 0 9px var(--cream);
+}
+.cottage:focus-visible { outline: none; box-shadow: none; }
+.cottage:focus-visible .plaque {
+  outline: 3px solid var(--pine);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px var(--cream), 0 0 0 9px var(--cream);
+}
+
+/* --------------------------------------------------------------- Signpost */
+
+.signpost {
+  position: absolute;
+  left: 5%; bottom: 4%;
+  width: calc(230 * var(--u));
+  height: calc(300 * var(--u));
+}
+.post { position: absolute; left: 50%; bottom: 0; height: 100%; transform: translateX(-50%); }
+.plank {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 92%;
+  height: calc(58 * var(--u));
+  margin-bottom: calc(9 * var(--u));
+  padding: 0 9% .1em 0;
+  background: url("../assets/illustrations/signpost-plank.svg") 0 0 / 100% 100% no-repeat;
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: max(.9rem, calc(25 * var(--u)));
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: transform .2s;
+}
+.post + .plank { margin-top: calc(28 * var(--u)); }
+.plank:nth-of-type(2) { margin-left: 8%; }
+.plank:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .2em; }
+
+/* ------------------------------------------------- Tall screens (phones) */
+
+@media (max-aspect-ratio: 11/10) {
+  .scene { --u: min(100cqh / 1600, 100cqw / 780); min-height: 540px; }
+
+  .sun { left: 68%; top: 31%; width: calc(720 * var(--u)); }
+  .cloud-1 { left: 62%; top: 20.5%; width: calc(210 * var(--u)); }
+  .cloud-2 { left: 4%; top: 24%; }
+  .hills { top: 28%; height: 13%; }
+  .pines-far { top: 34%; height: 6%; }
+  .lake { top: 39.5%; height: 10%; }
+  .glints { left: 68%; top: 39.8%; height: 8%; }
+  .pines-left  { bottom: 54%; height: 20%; left: calc(-150 * var(--u)); }
+  .pines-right { bottom: 55%; height: 21%; right: calc(-190 * var(--u)); }
+  .meadow, .path { inset: 40% 0 0; }
+  .meadow { background-image: url("../assets/illustrations/meadow-tall.svg"); }
+  .path   { background-image: url("../assets/illustrations/path-tall.svg"); }
+  .pine-foreground { display: none; }
+  .wildflowers { left: -12%; bottom: -.5%; width: calc(420 * var(--u)); }
+
+  .intro { left: 6%; right: 6%; top: max(4%, env(safe-area-inset-top)); width: auto; }
+  h1 { font-size: max(1.75rem, calc(84 * var(--u))); max-width: 9.5em; }
+  .intro p { font-size: max(1rem, calc(33 * var(--u))); }
+
+  .gaming    { --x: 27%; --y: 56.5%; --w: 300; --bub-x: 88%; --bub-y: 3%; }
+  .fintech   { --x: 74%; --y: 66%;   --w: 290; --bub-x: 16%; --bub-y: 6%; }
+  .ecommerce { --x: 27%; --y: 81%;   --w: 320; --bub-x: 97%; --bub-y: 10%; }
+  .plaque { font-size: max(.95rem, calc(34 * var(--u))); }
+
+  .signpost { left: auto; right: 5%; bottom: 3.5%; width: calc(300 * var(--u)); height: calc(400 * var(--u)); }
+  .plank { height: calc(88 * var(--u)); margin-bottom: calc(6 * var(--u)); font-size: max(1rem, calc(37 * var(--u))); }
+  .post + .plank { margin-top: calc(26 * var(--u)); }
+}
+
+/* ------------------------------------------------------- Placeholder pages */
+
+.inside {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-height: 100vh;
+  min-height: 100svh;
+  overflow: hidden;
+  padding: clamp(1.25rem, 4vw, 3rem) clamp(1.25rem, 6vw, 6rem) 0;
+  background: url("../assets/illustrations/sky.svg") 0 0 / 100% 100%;
+}
+.back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: .3em 1.2em .4em;
+  border: 2px solid var(--pine);
+  border-radius: 999px;
+  background: var(--cream);
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color .2s;
+}
+.back:hover { background: var(--honey); }
+.inside h1 { margin-top: clamp(1.5rem, 6vh, 4rem); font-size: clamp(2.75rem, 9vw, 5.5rem); max-width: none; }
+.inside p { margin: .8rem 0 2rem; max-width: 32em; font-size: 1.25rem; }
+.inside figure {
+  position: relative;
+  align-self: stretch;
+  flex: 1 0 auto;
+  display: grid;
+  place-items: end center;
+  margin: 0 calc(-1 * clamp(1.25rem, 6vw, 6rem));
+  padding-bottom: 5vh;
+}
+.inside figure::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 48%;
+  background: url("../assets/illustrations/meadow-wide.svg") 0 0 / 100% 100% no-repeat;
+}
+.inside figure > * { position: relative; height: clamp(220px, 44vh, 440px); }
+.inside figure img { width: auto; }
+.sign { display: grid; grid-template-rows: 100%; justify-items: center; }
+.sign img { height: 100%; }
+.sign .board { position: absolute; top: 9%; height: 24%; }
+.sign .board + .board { top: 37%; transform: scaleX(-1); }
+
+/* ---------------------------------------------------------------- Popping */
+
+.popping .icon, .popping .skin { opacity: 0; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .bubble { animation: float 6s ease-in-out infinite alternate; }
+  .fintech .bubble { animation-duration: 7.5s; animation-delay: -3s; }
+  .ecommerce .bubble { animation-duration: 6.8s; animation-delay: -5s; }
+  .glints { animation: shimmer 5s ease-in-out infinite alternate; }
+  .glow { animation: flicker 7s ease-in-out infinite; }
+
+  .cottage:hover .house, .cottage:focus-visible .house { transform: scale(1.03, 1.045); }
+  .plank:hover, .plank:focus-visible { transform: translateX(5px) rotate(-1.5deg); }
+
+  .popping .bubble { animation-play-state: paused; }
+  .popping .skin { animation: skin .16s ease-out both; }
+  .popping .icon { animation: hop .5s ease-in both; }
+  .popping .burst { animation: burst .46s .08s cubic-bezier(.1, .7, .3, 1) both; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; }
+}
+
+@keyframes float   { from { transform: translateY(5%); } to { transform: translateY(-9%) rotate(4deg); } }
+@keyframes shimmer { from { opacity: .7; } to { opacity: 1; } }
+@keyframes flicker { 0%, 100% { scale: 1; } 40% { scale: 1.07; } 55% { scale: 1.02; } 75% { scale: 1.1; } }
+@keyframes skin    { from { opacity: 1; } to { opacity: 0; transform: scale(1.22); } }
+@keyframes hop     { 0% { opacity: 1; } 30% { opacity: 1; transform: translateY(-22%) scale(1.12); } 100% { opacity: 0; transform: translateY(130%) scale(.5); } }
+@keyframes burst   { 0% { opacity: 1; transform: scale(.55); } 60% { opacity: 1; } 100% { opacity: 0; transform: scale(1.15); } }
+
+@media (forced-colors: active) {
+  .plank, .plaque, .back { background: Canvas; border: 2px solid LinkText; }
+}

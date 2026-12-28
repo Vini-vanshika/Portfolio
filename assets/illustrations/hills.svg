@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 240" width="1600" height="240" preserveAspectRatio="none">
+  <!-- Misty far hills -->
+<defs><linearGradient id="a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B4A0C3"/><stop offset="1" stop-color="#EAC68A"/></linearGradient><linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8083A9"/><stop offset="1" stop-color="#BFBCA8"/></linearGradient></defs><path d="M0 130C120 60 210 40 330 96C430 20 560 -8 700 84C800 40 900 70 980 104C1100 30 1220 22 1340 92C1430 50 1520 50 1600 88V240H0z" fill="url(#a)"/><path d="M0 170C160 104 300 120 430 168C590 100 720 130 850 178C1010 130 1140 150 1260 170C1390 112 1500 120 1600 150V240H0z" fill="url(#b)"/>
+</svg>
