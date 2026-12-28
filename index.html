@@ -4,81 +4,67 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Product design portfolio</title>
-  <meta name="theme-color" content="#1F3D33">
+  <meta name="description" content="Product design for gaming, fintech and e-commerce.">
+  <meta name="theme-color" content="#EDEAE0">
   <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/gilda-display-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/style.css">
-  <meta name="description" content="Product design for gaming, fintech and e-commerce.">
-  <script src="js/main.js" defer></script>
+  <link rel="stylesheet" href="css/lake.css">
+  <script>
+    // Without WebGL 2 (or if this never runs) the page is simply the project list.
+    (function () {
+      var asList = false;
+      try { asList = sessionStorage.getItem('view') === 'list'; } catch (e) { /* private mode */ }
+      try { window.canLake = !!document.createElement('canvas').getContext('webgl2'); } catch (e) { /* no 3D */ }
+      if (window.canLake && !asList) document.documentElement.classList.add('lake');
+    })();
+    function noLake() { window.canLake = false; document.documentElement.classList.remove('lake'); }
+  </script>
+  <script src="js/vendor/three.custom.min.js" defer onerror="noLake()"></script>
+  <script src="js/kenney-models.js" defer onerror="noLake()"></script>
+  <script src="js/lake-models.js" defer onerror="noLake()"></script>
+  <script src="js/lake.js" defer onerror="noLake()"></script>
 </head>
 <body>
-  <div class="scene">
-    <header>
-      <nav class="menu" aria-label="Main">
-        <a id="projects" href="pages/projects.html">Projects</a>
-        <a id="about" href="pages/about.html">About</a>
-        <a id="hello" href="pages/hello.html">Say hello</a>
-      </nav>
-    </header>
+  <header class="top">
+    <h1>Come in, the&nbsp;lights are&nbsp;on.</h1>
+    <nav class="menu" aria-label="Main">
+      <a id="projects" href="pages/projects.html">Projects</a>
+      <a id="about" href="pages/about.html">About</a>
+      <a id="hello" href="pages/hello.html">Say hello</a>
+    </nav>
+  </header>
 
-    <main>
-      <h1><span>Come in,</span> <span>the lights</span> <span>are on.</span></h1>
-
-      <!-- The photo and everything pinned to it. Shapes use the photo's own pixels:
-           "wide" is hero-desktop (1672 x 941), "tall" is hero-mobile (941 x 1672). -->
-      <div class="stage">
-        <picture>
-          <source media="(min-aspect-ratio: 5/4)" srcset="assets/hero-desktop.webp" width="1672" height="941">
-          <img class="photo" src="assets/hero-mobile.webp" width="941" height="1672" fetchpriority="high"
-               alt="Three lit cabins among pine trees beside a lake at sunset, joined by a stone path.">
-        </picture>
-        <div class="shade"></div>
-        <a class="cottage gaming" id="gaming" href="pages/gaming.html">
-          <svg class="wide" viewBox="450 268 300 250" aria-hidden="true">
-            <polygon class="hit" points="450,518 450,440 552,268 750,280 750,518"/>
-            <path class="halo" d="M581 326L636 474L533 470Z"/>
-            <path class="window" d="M581 326L636 474L533 470Z"/>
-          </svg>
-          <svg class="tall" viewBox="200 712 214 190" aria-hidden="true">
-            <polygon class="hit" points="200,902 200,820 262,712 392,718 414,800 414,902"/>
-            <path class="halo" d="M298 755L341 857L251 856Z"/>
-            <path class="window" d="M298 755L341 857L251 856Z"/>
-          </svg>
-          <span class="bubble"><span class="glass"><img src="assets/icons/game-piece.svg" alt=""></span><img class="burst" src="assets/icons/burst.svg" alt=""></span>
-          <span class="label">Gaming</span>
-        </a>
-        <a class="cottage fintech" id="fintech" href="pages/fintech.html">
-          <svg class="wide" viewBox="795 295 395 235" aria-hidden="true">
-            <polygon class="hit" points="795,530 806,400 850,318 910,295 1110,318 1172,390 1184,470 1130,530"/>
-            <path class="halo" d="M846 490C846 420 862 340 915 326C972 330 1000 420 1003 498Z"/>
-            <path class="window" d="M846 490C846 420 862 340 915 326C972 330 1000 420 1003 498Z"/>
-          </svg>
-          <svg class="tall" viewBox="398 728 256 170" aria-hidden="true">
-            <polygon class="hit" points="415,898 415,800 446,740 486,728 604,740 652,810 612,898"/>
-            <path class="halo" d="M434 871C434 820 455 752 492 749C528 753 548 820 552 877Z"/>
-            <path class="window" d="M434 871C434 820 455 752 492 749C528 753 548 820 552 877Z"/>
-          </svg>
-          <span class="bubble"><span class="glass"><img src="assets/icons/coin.svg" alt=""></span><img class="burst" src="assets/icons/burst.svg" alt=""></span>
-          <span class="label">Fintech</span>
-        </a>
-        <a class="cottage ecommerce" id="ecommerce" href="pages/ecommerce.html">
-          <svg class="wide" viewBox="1085 205 485 435" aria-hidden="true">
-            <polygon class="hit" points="1085,640 1085,575 1140,560 1300,205 1505,275 1570,430 1570,640"/>
-            <path class="halo" d="M1326 285L1483 599L1200 576Z"/>
-            <path class="window" d="M1326 285L1483 599L1200 576Z"/>
-          </svg>
-          <svg class="tall" viewBox="590 672 335 308" aria-hidden="true">
-            <polygon class="hit" points="595,980 595,925 625,900 724,672 865,700 925,830 925,980"/>
-            <path class="halo" d="M747 730L849 939L655 921Z"/>
-            <path class="window" d="M747 730L849 939L655 921Z"/>
-          </svg>
-          <span class="bubble"><span class="glass"><img src="assets/icons/basket.svg" alt=""></span><img class="burst" src="assets/icons/burst.svg" alt=""></span>
-          <span class="label">E-commerce</span>
-        </a>
+  <main>
+    <!-- The 3D lake. Hidden unless it can run. -->
+    <div class="stage">
+      <canvas aria-hidden="true"></canvas>
+      <div class="tags" role="group" aria-label="Cottages on the lake">
+        <button type="button" data-isle="gaming"><span>Gaming</span></button>
+        <button type="button" data-isle="fintech"><span>Fintech</span></button>
+        <button type="button" data-isle="ecommerce"><span>E-commerce</span></button>
       </div>
+      <section class="visit" aria-labelledby="visit-name" hidden>
+        <h2 id="visit-name"></h2>
+        <a class="enter" href="pages/projects.html">Step inside</a>
+        <button type="button" class="leave">Back to the lake</button>
+      </section>
+      <div class="foot">
+        <p>Drag to look around. Choose a cottage to visit.</p>
+        <button type="button" data-view="list">View as a list</button>
+      </div>
+    </div>
 
-      <p class="intro">Product design for gaming, fintech and <span>e-commerce</span>. Choose a cottage to step inside.</p>
-    </main>
-  </div>
+    <!-- The same projects as plain links. -->
+    <div class="projects">
+      <p>Product design for gaming, fintech and <span>e-commerce</span>.</p>
+      <ul>
+        <li><a href="pages/gaming.html">Gaming</a></li>
+        <li><a href="pages/fintech.html">Fintech</a></li>
+        <li><a href="pages/ecommerce.html">E-commerce</a></li>
+      </ul>
+      <button type="button" data-view="lake">View the 3D lake</button>
+    </div>
+  </main>
 </body>
 </html>
