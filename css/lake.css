@@ -1,0 +1,169 @@
+/* Opening screen. <html class="lake"> means the 3D scene is on; without it the
+   page is the plain project list. */
+
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+main { display: contents; }
+
+.top {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 32px;
+  padding: max(14px, env(safe-area-inset-top)) clamp(20px, 3.5vw, 56px) 0;
+}
+.top h1 { font-size: clamp(1.375rem, 1.1rem + .9vw, 1.875rem); }
+.menu { display: flex; gap: clamp(20px, 3vw, 44px); }
+.menu a { display: grid; place-items: center; min-height: 48px; }
+
+@media (max-width: 640px) {
+  .top { flex-direction: column-reverse; align-items: stretch; padding-inline: 20px; }
+  .menu { justify-content: space-between; border-bottom: 1px solid rgb(31 61 51 / .3); }
+  .top h1 { padding-top: 12px; }
+}
+
+/* ------------------------------------------------------------------ Lake */
+
+.stage { display: none; }
+.lake body { overflow: hidden; }
+.lake .top { position: fixed; inset: 0 0 auto; pointer-events: none; }
+.lake .top a { pointer-events: auto; }
+.lake .projects { display: none; }
+
+.lake .stage {
+  display: block;
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: linear-gradient(200deg, #E3CCA9, #90A297 55%, #587672);
+}
+.stage canvas {
+  display: block;
+  width: 100%; height: 100%;
+  cursor: grab;
+  opacity: 0;
+  transition: opacity .9s ease;
+}
+.ready .stage canvas { opacity: 1; }
+.stage canvas, .tags button { touch-action: none; }
+.stage.dragging, .stage.dragging * { cursor: grabbing !important; }
+
+/* Evening haze behind the menu, so the green text always reads */
+.stage::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0 0 auto;
+  height: 132px;
+  background: linear-gradient(rgb(237 226 205 / .96), rgb(237 226 205 / .82) 46%, rgb(237 226 205 / 0));
+  pointer-events: none;
+}
+@media (max-width: 640px) { .stage::before { height: 172px; } }
+
+/* Dusk at the near edge, for the cream text there */
+.stage::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 110px;
+  background: linear-gradient(rgb(22 44 37 / 0), rgb(22 44 37 / .5) 55%, rgb(22 44 37 / .66));
+  pointer-events: none;
+}
+
+/* Name tags: a small card on a thin line that touches the roof */
+.tags { opacity: 0; transition: opacity .5s ease .3s; }
+.ready .tags { opacity: 1; }
+.tags button {
+  position: absolute;
+  z-index: 1;
+  left: 0; top: 0;
+  width: 0; height: 0;
+}
+.tags button::before { /* the line */
+  content: "";
+  position: absolute;
+  left: -.5px; bottom: 0;
+  width: 1px; height: 46px;
+  background: var(--cream);
+}
+.tags span {
+  position: absolute;
+  left: 0; bottom: 46px;
+  transform: translateX(-50%);
+  padding: .3em .8em .4em;
+  background: var(--cream);
+  font-size: clamp(1rem, .9rem + .4vw, 1.25rem);
+  line-height: 1.2;
+  white-space: nowrap;
+  box-shadow: 0 2px 10px rgb(31 61 51 / .18);
+  transition: background-color .25s, color .25s;
+}
+.tags span::after { content: ""; position: absolute; inset: -8px -6px -40px; } /* bigger target than it looks */
+.tags button:hover span, .tags button:focus-visible span { background: var(--green); color: var(--cream); }
+.tags button:focus-visible { outline: none; }
+.tags button:focus-visible span { outline: 2px solid var(--green); outline-offset: 3px; box-shadow: 0 0 0 3px var(--cream); }
+.visiting .tags { opacity: 0; visibility: hidden; transition: opacity .3s, visibility 0s .3s; }
+
+.visit {
+  position: absolute;
+  z-index: 2;
+  left: 50%; bottom: max(28px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  display: grid;
+  justify-items: center;
+  min-width: min(330px, 100vw - 40px);
+  padding: 20px 28px 10px;
+  background: var(--cream);
+  box-shadow: 0 10px 40px rgb(31 61 51 / .28);
+  animation: rise .6s .45s cubic-bezier(.2, .7, .2, 1) both;
+}
+.visit[hidden] { display: none; }
+@media (max-height: 479px) and (min-width: 601px) { /* phones on their side: beside the cottage */
+  .visit { left: auto; right: max(24px, env(safe-area-inset-right)); bottom: 50%; min-width: 270px; transform: translateY(58%); animation: none; }
+}
+.visit h2 { margin: 0 0 14px; font-weight: 400; font-size: 1.875rem; line-height: 1.1; }
+.enter {
+  display: grid;
+  place-items: center;
+  width: 100%; min-height: 50px;
+  background: var(--green);
+  color: var(--cream);
+  transition: background-color .25s;
+}
+.enter:hover { background: #2E5647; }
+.enter:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+.leave { min-height: 46px; padding: 0 8px; font-size: 1rem; }
+.leave:hover, .foot button:hover, .projects button:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .25em; }
+.leave:focus-visible { outline-offset: -4px; }
+
+.foot {
+  position: absolute;
+  z-index: 1;
+  inset: auto clamp(20px, 3.5vw, 56px) max(8px, env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  color: var(--cream);
+  font-size: 1rem;
+  pointer-events: none;
+}
+.foot p { margin: 0; }
+.foot button { min-height: 44px; white-space: nowrap; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .25em; pointer-events: auto; }
+.visiting .foot { visibility: hidden; }
+
+/* ----------------------------------------------------- Plain project list */
+
+.projects { padding: clamp(2.5rem, 12vh, 7rem) clamp(20px, 3.5vw, 56px) 3rem; }
+.projects p { margin: 0 0 1.5rem; max-width: 26em; font-size: 1.25rem; }
+.projects p span { white-space: nowrap; }
+.projects ul { margin: 0; padding: 0; list-style: none; border-top: 1px solid rgb(31 61 51 / .35); }
+.projects li { border-bottom: 1px solid rgb(31 61 51 / .35); }
+.projects li a { display: block; padding: .28em 0 .36em; font-size: clamp(2.25rem, 7vw, 4.5rem); line-height: 1.15; letter-spacing: -.015em; transition: padding-left .35s ease; }
+.projects li a:hover { padding-left: .3em; }
+.projects button { display: none; min-height: 48px; margin-top: 1.5rem; }
+.can-lake .projects button { display: block; }
+
+@keyframes rise { from { opacity: 0; transform: translate(-50%, 18px); } }
+@media (prefers-reduced-motion: reduce) { .visit { animation: none; } }

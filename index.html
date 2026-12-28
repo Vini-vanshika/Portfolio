@@ -4,80 +4,67 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Product design portfolio</title>
-  <meta name="description" content="A product design portfolio with work in gaming, fintech and e-commerce.">
-  <meta name="theme-color" content="#8FAFC4">
-  <link rel="icon" href="assets/illustrations/cottage-gaming.svg" type="image/svg+xml">
-  <link rel="preload" href="assets/fonts/averia-serif-libre-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <meta name="description" content="Product design for gaming, fintech and e-commerce.">
+  <meta name="theme-color" content="#EDEAE0">
+  <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/gilda-display-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/style.css">
-  <script src="js/main.js" defer></script>
+  <link rel="stylesheet" href="css/lake.css">
+  <script>
+    // Without WebGL 2 (or if this never runs) the page is simply the project list.
+    (function () {
+      var asList = false;
+      try { asList = sessionStorage.getItem('view') === 'list'; } catch (e) { /* private mode */ }
+      try { window.canLake = !!document.createElement('canvas').getContext('webgl2'); } catch (e) { /* no 3D */ }
+      if (window.canLake && !asList) document.documentElement.classList.add('lake');
+    })();
+    function noLake() { window.canLake = false; document.documentElement.classList.remove('lake'); }
+  </script>
+  <script src="js/vendor/three.custom.min.js" defer onerror="noLake()"></script>
+  <script src="js/kenney-models.js" defer onerror="noLake()"></script>
+  <script src="js/lake-models.js" defer onerror="noLake()"></script>
+  <script src="js/lake.js" defer onerror="noLake()"></script>
 </head>
 <body>
-  <main class="scene">
+  <header class="top">
+    <h1>Come in, the&nbsp;lights are&nbsp;on.</h1>
+    <nav class="menu" aria-label="Main">
+      <a id="projects" href="pages/projects.html">Projects</a>
+      <a id="about" href="pages/about.html">About</a>
+      <a id="hello" href="pages/hello.html">Say hello</a>
+    </nav>
+  </header>
 
-    <!-- Backdrop, furthest layer first. Purely decorative. -->
-    <div class="backdrop" aria-hidden="true">
-      <img class="sky" src="assets/illustrations/sky.svg" alt="">
-      <img class="sun" src="assets/illustrations/sun.svg" alt="">
-      <img class="cloud cloud-1" src="assets/illustrations/cloud.svg" alt="">
-      <img class="cloud cloud-2" src="assets/illustrations/cloud.svg" alt="">
-      <img class="hills" src="assets/illustrations/hills.svg" alt="">
-      <div class="pines-far"></div>
-      <img class="lake" src="assets/illustrations/lake.svg" alt="">
-      <img class="glints" src="assets/illustrations/lake-glints.svg" alt="">
-      <img class="pines-left" src="assets/illustrations/pines-left.svg" alt="">
-      <img class="pines-right" src="assets/illustrations/pines-right.svg" alt="">
-      <div class="meadow"></div>
-      <div class="path"></div>
-      <img class="pine-foreground" src="assets/illustrations/pine-foreground.svg" alt="">
+  <main>
+    <!-- The 3D lake. Hidden unless it can run. -->
+    <div class="stage">
+      <canvas aria-hidden="true"></canvas>
+      <div class="tags" role="group" aria-label="Cottages on the lake">
+        <button type="button" data-isle="gaming"><span>Gaming</span></button>
+        <button type="button" data-isle="fintech"><span>Fintech</span></button>
+        <button type="button" data-isle="ecommerce"><span>E-commerce</span></button>
+      </div>
+      <section class="visit" aria-labelledby="visit-name" hidden>
+        <h2 id="visit-name"></h2>
+        <a class="enter" href="pages/projects.html">Step inside</a>
+        <button type="button" class="leave">Back to the lake</button>
+      </section>
+      <div class="foot">
+        <p>Drag to look around. Choose a cottage to visit.</p>
+        <button type="button" data-view="list">View as a list</button>
+      </div>
     </div>
 
-    <header class="intro">
-      <h1>Come in, the&nbsp;lights are&nbsp;on.</h1>
-      <p>This is my product design portfolio. Pick&nbsp;a&nbsp;cottage to see the work inside.</p>
-    </header>
-
-    <!-- Each cottage and its bubble are one link, so keyboards get one stop per cottage. -->
-    <nav class="village" aria-label="Work by industry">
-      <a class="cottage gaming" id="gaming" href="pages/gaming.html">
-        <img class="house" src="assets/illustrations/cottage-gaming.svg" alt="">
-        <img class="glow" src="assets/illustrations/window-glow.svg" alt="">
-        <span class="plaque">Gaming</span>
-        <span class="bubble">
-          <img class="icon" src="assets/illustrations/icon-game-piece.svg" alt="">
-          <img class="skin" src="assets/illustrations/bubble.svg" alt="">
-          <img class="burst" src="assets/illustrations/bubble-pop.svg" alt="">
-        </span>
-      </a>
-      <a class="cottage fintech" id="fintech" href="pages/fintech.html">
-        <img class="house" src="assets/illustrations/cottage-fintech.svg" alt="">
-        <img class="glow" src="assets/illustrations/window-glow.svg" alt="">
-        <span class="plaque">Fintech</span>
-        <span class="bubble">
-          <img class="icon" src="assets/illustrations/icon-coin.svg" alt="">
-          <img class="skin" src="assets/illustrations/bubble.svg" alt="">
-          <img class="burst" src="assets/illustrations/bubble-pop.svg" alt="">
-        </span>
-      </a>
-      <a class="cottage ecommerce" id="ecommerce" href="pages/ecommerce.html">
-        <img class="house" src="assets/illustrations/cottage-ecommerce.svg" alt="">
-        <img class="glow" src="assets/illustrations/window-glow.svg" alt="">
-        <span class="plaque">E-commerce</span>
-        <span class="bubble">
-          <img class="icon" src="assets/illustrations/icon-basket.svg" alt="">
-          <img class="skin" src="assets/illustrations/bubble.svg" alt="">
-          <img class="burst" src="assets/illustrations/bubble-pop.svg" alt="">
-        </span>
-      </a>
-    </nav>
-
-    <nav class="signpost" aria-label="Main">
-      <img class="post" src="assets/illustrations/signpost-post.svg" alt="">
-      <a class="plank" id="projects" href="pages/projects.html">Projects</a>
-      <a class="plank" id="about" href="pages/about.html">About</a>
-      <a class="plank" id="hello" href="pages/hello.html">Say hello</a>
-    </nav>
-
-    <img class="wildflowers" src="assets/illustrations/wildflowers.svg" alt="">
+    <!-- The same projects as plain links. -->
+    <div class="projects">
+      <p>Product design for gaming, fintech and <span>e-commerce</span>.</p>
+      <ul>
+        <li><a href="pages/gaming.html">Gaming</a></li>
+        <li><a href="pages/fintech.html">Fintech</a></li>
+        <li><a href="pages/ecommerce.html">E-commerce</a></li>
+      </ul>
+      <button type="button" data-view="lake">View the 3D lake</button>
+    </div>
   </main>
 </body>
 </html>
