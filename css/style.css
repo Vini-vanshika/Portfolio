@@ -1,333 +1,314 @@
 @font-face {
-  font-family: "Averia Serif Libre";
-  src: url("../assets/fonts/averia-serif-libre-latin-400-normal.woff2") format("woff2");
-  font-weight: 400;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Averia Serif Libre";
-  src: url("../assets/fonts/averia-serif-libre-latin-700-normal.woff2") format("woff2");
-  font-weight: 700;
+  font-family: "Gilda Display";
+  src: url("../assets/fonts/gilda-display-latin-400-normal.woff2") format("woff2");
   font-display: swap;
 }
 
 :root {
-  --pine: #1F3D33;
+  --green: #1F3D33;
   --cream: #EDEAE0;
-  --honey: #E8B25C;
-  --lake: #8FAFC4;
-  --plum: #8B6BAE;
+  --glow: #FFC46B;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
 
-html { background: var(--pine); -webkit-text-size-adjust: 100%; }
+html { background: var(--cream); -webkit-text-size-adjust: 100%; }
 
 body {
   margin: 0;
-  color: var(--pine);
-  font-family: "Averia Serif Libre", Georgia, serif;
+  color: var(--green);
+  font-family: "Gilda Display", Georgia, serif;
   font-size: 1.125rem;
   line-height: 1.45;
 }
 
-img { display: block; }
-a { color: inherit; }
+h1 { margin: 0; font-weight: 400; letter-spacing: -.015em; line-height: 1.06; }
+a { color: inherit; text-decoration: none; }
+
+:focus-visible { outline: 2px solid currentColor; outline-offset: 6px; }
 
 /* ------------------------------------------------------------------ Scene
-   The scene always fills the screen. Positions are percentages of it;
-   sizes use --u, one unit of a 900-high (wide) or 1600-high (tall) drawing,
-   so houses never distort while the land stretches to fit.               */
+   The stage is sized to cover the screen, like background-size: cover, plus a
+   little bleed for the parallax. --u is the on-screen size of one photo pixel,
+   so anything placed at calc(n * var(--u)) stays pinned to pixel n.
+   --fx / --fy choose which part of the photo survives cropping.            */
 
 .scene {
-  --u: min(100cqh / 900, 100cqw / 1180);
+  --iw: 941; --ih: 1672;
+  --fx: .85; --fy: .29;
+  --bleed: 20px;
+  --u: max((100cqw + var(--bleed)) / var(--iw), (100cqh + var(--bleed)) / var(--ih));
+  --left: calc((100cqw + var(--bleed) - var(--iw) * var(--u)) * var(--fx) - var(--bleed) / 2);
+  --top: calc((100cqh + var(--bleed) - var(--ih) * var(--u)) * var(--fy) - var(--bleed) / 2);
   container-type: size;
   position: relative;
   height: 100vh;
   height: 100svh;
-  min-height: 400px;
+  min-height: 520px;
   overflow: hidden;
+  background: var(--green);
 }
 
-.backdrop, .backdrop > * { position: absolute; }
-.backdrop { inset: 0; }
-
-.sky { inset: 0; width: 100%; height: 100%; }
-.sun {
-  left: 71%; top: 36%;
-  width: calc(620 * var(--u));
-  transform: translate(-50%, -50%);
-}
-.cloud { width: calc(230 * var(--u)); }
-.cloud-1 { left: 47%; top: 9%; }
-.cloud-2 { left: 83%; top: 17%; width: calc(170 * var(--u)); }
-.hills { left: 0; top: 31%; width: 100%; height: 21%; }
-.pines-far {
-  left: 0; right: 0; top: 39%; height: 11%;
-  background: url("../assets/illustrations/pines-far.svg") 50% 100% / auto 100% repeat-x;
-}
-.lake { left: 0; top: 49.5%; width: 100%; height: 19%; }
-.glints {
-  left: 71%; top: 50%;
-  width: calc(190 * var(--u)); height: 14%;
-  transform: translateX(-50%);
-}
-.pines-left  { left: 0;  bottom: 40%; height: 34%; }
-.pines-right { right: 0; bottom: 41%; height: 40%; }
-.meadow, .path {
-  inset: 53.33% 0 0;
-  background: 0 0 / 100% 100% no-repeat;
-}
-.meadow { background-image: url("../assets/illustrations/meadow-wide.svg"); }
-.path   { background-image: url("../assets/illustrations/path-wide.svg"); }
-.pine-foreground { right: calc(-95 * var(--u)); bottom: -3%; height: 46%; }
-.wildflowers {
+.stage {
   position: absolute;
-  left: 60%; bottom: -1%;
-  width: calc(430 * var(--u));
+  left: var(--left); top: var(--top);
+  width: calc(var(--iw) * var(--u));
+  height: calc(var(--ih) * var(--u));
+}
+.photo { display: block; width: 100%; height: 100%; }
+
+/* Dusk shading behind the menu and intro, so cream text always reads. */
+/* It sits between the photo and the cottages, so it never dims a label or bubble. */
+.shade {
+  position: absolute;
+  left: calc(-1 * var(--left)); top: calc(-1 * var(--top));
+  width: 100cqw; height: 100cqh;
+}
+.shade::before, .shade::after { content: ""; position: absolute; }
+.shade::before {
+  inset: -10px -10px auto;
+  height: 114px;
+  background: linear-gradient(rgb(22 44 37 / .82), rgb(22 44 37 / .72) 40%, rgb(22 44 37 / 0));
+}
+.shade::after {
+  left: -10px; bottom: -10px;
+  width: min(760px, 170cqw); height: 210px;
+  background: radial-gradient(100% 100% at 0 100%, rgb(22 44 37 / .88), rgb(22 44 37 / .76) 55%, rgb(22 44 37 / 0));
+}
+
+.menu {
+  position: absolute;
+  z-index: 3;
+  top: max(6px, env(safe-area-inset-top));
+  left: max(20px, 100% - 440px); right: 20px;
+  display: flex;
+  justify-content: space-between;
+  color: var(--cream);
+  border-bottom: 1px solid rgb(237 234 224 / .45);
+}
+.menu a {
+  display: grid;
+  place-items: center;
+  min-height: 48px;
+  padding: 0 4px;
+  font-size: 1.125rem;
+  letter-spacing: .01em;
+}
+.intro span { white-space: nowrap; }
+.menu a:focus-visible { outline-offset: -4px; }
+
+/* Thin underline that draws in; shared by menu, back link and labels */
+.menu a, .back, .label {
+  background: linear-gradient(currentColor, currentColor) 0 calc(50% + .85em) / 0 1px no-repeat;
+  transition: background-size .35s ease;
+}
+.menu a:hover, .back:hover { background-size: 100% 1px; }
+
+/* Headline: pinned to the open sky between the branches and the trees. */
+.scene h1 {
+  position: absolute;
+  z-index: 2;
+  left: max(20px, var(--left) + 198 * var(--u));
+  top: max(96px, var(--top) + 290 * var(--u));
+  font-size: min(84 * var(--u), 7.6cqh);
   pointer-events: none;
 }
+.scene h1 span { display: block; white-space: nowrap; }
 
 .intro {
   position: absolute;
-  left: max(4.5%, env(safe-area-inset-left));
-  top: 6%;
-  width: max(21rem, calc(540 * var(--u)));
-}
-h1 {
+  z-index: 2;
+  left: 20px; right: 20px;
+  bottom: max(22px, env(safe-area-inset-bottom));
   margin: 0;
-  font-size: max(1.6rem, calc(66 * var(--u)));
-  line-height: 1.02;
-  letter-spacing: -.015em;
+  max-width: 25em;
   text-wrap: balance;
-}
-.intro p {
-  margin: .6em 0 0;
-  max-width: 27em;
-  font-size: max(.9rem, calc(21 * var(--u)));
-  line-height: 1.35;
+  color: var(--cream);
+  pointer-events: none;
 }
 
-/* --------------------------------------------------------------- Cottages */
+/* --------------------------------------------------------------- Cottages
+   x, y, w, h   box around the click area
+   lx, ly       label: centre, top
+   bx, by       bubble: centre, lowest point (just above the roof)         */
+
+.gaming    { --x: 200; --y: 712; --w: 214; --h: 190; --lx: 292; --ly: 868; --bx: 318; --by: 716; }
+.fintech   { --x: 398; --y: 728; --w: 256; --h: 170; --lx: 480; --ly: 888; --bx: 520; --by: 722; }
+.ecommerce { --x: 590; --y: 672; --w: 335; --h: 308; --lx: 735; --ly: 962; --bx: 775; --by: 670; }
 
 .cottage {
-  --size: calc(var(--w) * var(--u));
   position: absolute;
-  left: calc(var(--x) - var(--size) / 2);
-  top: calc(var(--y) - var(--size) * .95);
-  width: var(--size);
-  height: var(--size);
-  border-radius: 14%;
-  text-decoration: none;
-  /* only the drawn parts are clickable, so neighbours never block each other */
+  left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u));
+  width: calc(var(--w) * var(--u)); height: calc(var(--h) * var(--u));
+  color: var(--cream);
+  /* only the traced shape, bubble and label take clicks, not the whole box */
   pointer-events: none;
+  -webkit-tap-highlight-color: transparent;
 }
-.cottage > * { pointer-events: auto; }
+.cottage:focus-visible { outline: none; }
 
-.gaming    { --x: 33%; --y: 78%;   --w: 290; --win-x: 64%; --win-y: 80.5%; --bub-x: 27%; --bub-y: -17%; }
-.fintech   { --x: 56%; --y: 65.5%; --w: 265; --win-x: 63.5%; --win-y: 76%; --bub-x: 78%; --bub-y: -8%; }
-.ecommerce { --x: 81%; --y: 80%;   --w: 305; --win-x: 37.5%; --win-y: 78%; --bub-x: 64%; --bub-y: -13%; }
+.cottage svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.cottage .wide { display: none; }
+.hit { fill: transparent; pointer-events: all; cursor: pointer; }
 
-.house { width: 100%; height: 100%; transform-origin: 50% 95%; transition: transform .35s cubic-bezier(.3, 1.6, .5, 1); }
-.glow {
+/* Colour-dodge lifts the lit glass and leaves the dark frames dark. */
+.window, .halo { opacity: 0; pointer-events: none; transition: opacity .5s ease; }
+.window { fill: #5C3A14; mix-blend-mode: color-dodge; }
+.halo { fill: var(--glow); stroke: var(--glow); stroke-width: 14; stroke-linejoin: round; filter: blur(16px); mix-blend-mode: screen; }
+.cottage:hover .window, .cottage:focus-visible .window, .popping .window { opacity: 1; }
+.cottage:hover .halo, .cottage:focus-visible .halo, .popping .halo { opacity: .2; }
+
+.label {
   position: absolute;
-  left: var(--win-x); top: var(--win-y);
-  width: 62%;
-  translate: -50% -50%;
-  opacity: .6;
-  transition: opacity .3s;
-  pointer-events: none;
-}
-
-.plaque {
-  position: absolute;
-  left: 50%; top: 94%;
+  left: calc((var(--lx) - var(--x)) * var(--u));
+  top: calc((var(--ly) - var(--y)) * var(--u));
   transform: translateX(-50%);
-  padding: .22em .85em .3em;
-  border: 2px solid var(--pine);
-  border-radius: 999px;
-  background: var(--cream);
-  font-weight: 700;
-  font-size: max(.9rem, calc(25 * var(--u)));
+  padding: .3em .1em .5em;
+  font-size: clamp(1.0625rem, calc(25 * var(--u)), 1.75rem);
   line-height: 1.2;
   white-space: nowrap;
-  transition: background-color .2s;
+  background-size: 1.6em 1px;
+  background-position: 50% calc(100% - .35em);
+  pointer-events: auto;
+  cursor: pointer;
 }
+/* soft shade so the label reads over stone and planting */
+.label::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -.15em -.9em -.1em;
+  border-radius: 50%;
+  background: rgb(22 44 37 / .78);
+  filter: blur(.5em);
+}
+.cottage:hover .label { background-size: 100% 1px; }
+.cottage:focus-visible .label { background-size: 100% 1px; outline: 2px solid var(--cream); outline-offset: 3px; }
 
 .bubble {
+  --d: clamp(46px, 60 * var(--u), 92px);
   position: absolute;
-  left: var(--bub-x); top: var(--bub-y);
-  width: 46%;
-  aspect-ratio: 1;
-  translate: -50% -50%;
+  left: calc((var(--bx) - var(--x)) * var(--u) - var(--d) / 2);
+  top: calc((var(--by) - var(--y)) * var(--u) - var(--d));
+  width: var(--d); height: var(--d);
   border-radius: 50%;
+  pointer-events: auto;
+  cursor: pointer;
 }
-.bubble img { position: absolute; inset: 0; width: 100%; height: 100%; }
-.bubble .icon { z-index: 1; inset: 23%; width: 54%; height: 54%; }
-.bubble .burst { inset: -25%; width: 150%; height: 150%; opacity: 0; pointer-events: none; }
-
-.cottage:hover .plaque, .cottage:focus-visible .plaque { background: var(--honey); }
-.cottage:hover .glow, .cottage:focus-visible .glow { opacity: 1; }
-
-/* Two-tone ring stays visible on sky, grass and water alike */
-:focus-visible {
-  outline: 3px solid var(--pine);
-  outline-offset: 3px;
-  box-shadow: 0 0 0 3px var(--cream), 0 0 0 9px var(--cream);
-}
-.cottage:focus-visible { outline: none; box-shadow: none; }
-.cottage:focus-visible .plaque {
-  outline: 3px solid var(--pine);
-  outline-offset: 3px;
-  box-shadow: 0 0 0 3px var(--cream), 0 0 0 9px var(--cream);
-}
-
-/* --------------------------------------------------------------- Signpost */
-
-.signpost {
+.glass {
   position: absolute;
-  left: 5%; bottom: 4%;
-  width: calc(230 * var(--u));
-  height: calc(300 * var(--u));
-}
-.post { position: absolute; left: 50%; bottom: 0; height: 100%; transform: translateX(-50%); }
-.plank {
-  position: relative;
+  inset: 0;
   display: grid;
   place-items: center;
-  width: 92%;
-  height: calc(58 * var(--u));
-  margin-bottom: calc(9 * var(--u));
-  padding: 0 9% .1em 0;
-  background: url("../assets/illustrations/signpost-plank.svg") 0 0 / 100% 100% no-repeat;
-  border-radius: 10px;
-  font-weight: 700;
-  font-size: max(.9rem, calc(25 * var(--u)));
-  line-height: 1;
-  text-decoration: none;
-  white-space: nowrap;
-  transition: transform .2s;
+  border: 1px solid rgb(255 255 255 / .85);
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 26%, rgb(255 255 255 / .85), rgb(237 234 224 / .62) 45%, rgb(237 234 224 / .5));
+  -webkit-backdrop-filter: blur(7px);
+  backdrop-filter: blur(7px);
+  box-shadow: inset 0 -5px 12px rgb(255 255 255 / .35), 0 4px 16px rgb(22 44 37 / .28);
 }
-.post + .plank { margin-top: calc(28 * var(--u)); }
-.plank:nth-of-type(2) { margin-left: 8%; }
-.plank:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .2em; }
+.glass img { width: 62%; height: 62%; }
+.burst { position: absolute; inset: -45%; width: 190%; height: 190%; opacity: 0; pointer-events: none; }
+.cottage:focus-visible .glass { outline: 2px solid var(--cream); outline-offset: 3px; }
 
-/* ------------------------------------------------- Tall screens (phones) */
+.popping .glass { opacity: 0; }
 
-@media (max-aspect-ratio: 11/10) {
-  .scene { --u: min(100cqh / 1600, 100cqw / 780); min-height: 540px; }
+/* -------------------------------------------- Wide screens: hero-desktop
+   Keep this ratio in step with the <source media> in index.html.          */
 
-  .sun { left: 68%; top: 31%; width: calc(720 * var(--u)); }
-  .cloud-1 { left: 62%; top: 20.5%; width: calc(210 * var(--u)); }
-  .cloud-2 { left: 4%; top: 24%; }
-  .hills { top: 28%; height: 13%; }
-  .pines-far { top: 34%; height: 6%; }
-  .lake { top: 39.5%; height: 10%; }
-  .glints { left: 68%; top: 39.8%; height: 8%; }
-  .pines-left  { bottom: 54%; height: 20%; left: calc(-150 * var(--u)); }
-  .pines-right { bottom: 55%; height: 21%; right: calc(-190 * var(--u)); }
-  .meadow, .path { inset: 40% 0 0; }
-  .meadow { background-image: url("../assets/illustrations/meadow-tall.svg"); }
-  .path   { background-image: url("../assets/illustrations/path-tall.svg"); }
-  .pine-foreground { display: none; }
-  .wildflowers { left: -12%; bottom: -.5%; width: calc(420 * var(--u)); }
+@media (min-aspect-ratio: 5/4) {
+  .scene {
+    --iw: 1672; --ih: 941;
+    --fx: .73; --fy: .1;
+    min-height: max(340px, 40vw);
+  }
+  .shade::before {
+    left: auto;
+    width: min(860px, 58cqw); height: clamp(96px, 26cqh, 200px);
+    background: radial-gradient(100% 100% at 100% 0, rgb(22 44 37 / .85), rgb(22 44 37 / .7) 50%, rgb(22 44 37 / 0));
+  }
+  .shade::after { height: 190px; }
 
-  .intro { left: 6%; right: 6%; top: max(4%, env(safe-area-inset-top)); width: auto; }
-  h1 { font-size: max(1.75rem, calc(84 * var(--u))); max-width: 9.5em; }
-  .intro p { font-size: max(1rem, calc(33 * var(--u))); }
+  .menu { left: auto; right: clamp(20px, 3.5cqw, 64px); top: clamp(0px, 2cqh, 22px); gap: clamp(24px, 3cqw, 52px); }
 
-  .gaming    { --x: 27%; --y: 56.5%; --w: 300; --bub-x: 88%; --bub-y: 3%; }
-  .fintech   { --x: 74%; --y: 66%;   --w: 290; --bub-x: 16%; --bub-y: 6%; }
-  .ecommerce { --x: 27%; --y: 81%;   --w: 320; --bub-x: 97%; --bub-y: 10%; }
-  .plaque { font-size: max(.95rem, calc(34 * var(--u))); }
+  .scene h1 {
+    left: max(clamp(20px, 3.5cqw, 64px), var(--left) + 246 * var(--u));
+    top: calc(var(--top) + 72 * var(--u));
+    font-size: calc(55 * var(--u));
+  }
+  .scene h1 span + span { display: inline; }
+  .intro { left: clamp(20px, 3.5cqw, 64px); bottom: clamp(12px, 3.5cqh, 34px); }
 
-  .signpost { left: auto; right: 5%; bottom: 3.5%; width: calc(300 * var(--u)); height: calc(400 * var(--u)); }
-  .plank { height: calc(88 * var(--u)); margin-bottom: calc(6 * var(--u)); font-size: max(1rem, calc(37 * var(--u))); }
-  .post + .plank { margin-top: calc(26 * var(--u)); }
+  .gaming    { --x: 450;  --y: 268; --w: 300; --h: 250; --lx: 575;  --ly: 490; --bx: 640;  --by: 278; }
+  .fintech   { --x: 795;  --y: 295; --w: 395; --h: 235; --lx: 915;  --ly: 520; --bx: 965;  --by: 296; }
+  .ecommerce { --x: 1085; --y: 205; --w: 485; --h: 435; --lx: 1310; --ly: 624; --bx: 1370; --by: 214; }
+  .cottage .wide { display: block; }
+  .cottage .tall { display: none; }
+}
+
+/* Squarer wide screens crop the photo's left side, leaving less sky. */
+@media (min-aspect-ratio: 5/4) and (max-aspect-ratio: 3/2) {
+  .scene h1 { font-size: calc(46 * var(--u)); }
+  .scene h1 span + span { display: block; }
+}
+
+/* Phones on their side: keep the tallest roof's bubble clear of the menu. */
+@media (min-aspect-ratio: 5/4) and (max-height: 480px) {
+  .scene { --fy: 0; }
+  .menu { top: 0; }
+  .menu a { min-height: 44px; }
+  .ecommerce { --bx: 1385; --by: 236; }
 }
 
 /* ------------------------------------------------------- Placeholder pages */
 
 .inside {
-  position: relative;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   min-height: 100vh;
   min-height: 100svh;
-  overflow: hidden;
-  padding: clamp(1.25rem, 4vw, 3rem) clamp(1.25rem, 6vw, 6rem) 0;
-  background: url("../assets/illustrations/sky.svg") 0 0 / 100% 100%;
+  padding: 12px clamp(20px, 6vw, 96px) 0;
 }
-.back {
-  display: inline-flex;
-  align-items: center;
-  min-height: 48px;
-  padding: .3em 1.2em .4em;
-  border: 2px solid var(--pine);
-  border-radius: 999px;
-  background: var(--cream);
-  font-weight: 700;
-  text-decoration: none;
-  transition: background-color .2s;
+.back { display: inline-flex; align-items: center; min-height: 48px; background-size: 100% 1px; }
+.back:hover { background-size: 40% 1px; }
+.inside h1 { margin-top: clamp(1.5rem, 7vh, 4.5rem); font-size: clamp(2.75rem, 8vw, 5.5rem); }
+.inside p { margin: .6rem 0 clamp(2rem, 6vh, 4rem); font-size: 1.25rem; }
+.view {
+  display: block;
+  flex: 1 1 0;
+  align-self: center;
+  width: 100vw;
+  min-height: 260px;
+  object-fit: cover;
+  object-position: 0 45%;
 }
-.back:hover { background: var(--honey); }
-.inside h1 { margin-top: clamp(1.5rem, 6vh, 4rem); font-size: clamp(2.75rem, 9vw, 5.5rem); max-width: none; }
-.inside p { margin: .8rem 0 2rem; max-width: 32em; font-size: 1.25rem; }
-.inside figure {
-  position: relative;
-  align-self: stretch;
-  flex: 1 0 auto;
-  display: grid;
-  place-items: end center;
-  margin: 0 calc(-1 * clamp(1.25rem, 6vw, 6rem));
-  padding-bottom: 5vh;
-}
-.inside figure::before {
-  content: "";
-  position: absolute;
-  inset: auto 0 0;
-  height: 48%;
-  background: url("../assets/illustrations/meadow-wide.svg") 0 0 / 100% 100% no-repeat;
-}
-.inside figure > * { position: relative; height: clamp(220px, 44vh, 440px); }
-.inside figure img { width: auto; }
-.sign { display: grid; grid-template-rows: 100%; justify-items: center; }
-.sign img { height: 100%; }
-.sign .board { position: absolute; top: 9%; height: 24%; }
-.sign .board + .board { top: 37%; transform: scaleX(-1); }
+.view-gaming { object-position: 32% 40%; }
+.view-fintech { object-position: 62% 42%; }
+.view-ecommerce { object-position: 92% 45%; }
 
-/* ---------------------------------------------------------------- Popping */
-
-.popping .icon, .popping .skin { opacity: 0; }
+/* ----------------------------------------------------------------- Motion */
 
 @media (prefers-reduced-motion: no-preference) {
-  .bubble { animation: float 6s ease-in-out infinite alternate; }
-  .fintech .bubble { animation-duration: 7.5s; animation-delay: -3s; }
-  .ecommerce .bubble { animation-duration: 6.8s; animation-delay: -5s; }
-  .glints { animation: shimmer 5s ease-in-out infinite alternate; }
-  .glow { animation: flicker 7s ease-in-out infinite; }
+  .stage { transform: translate3d(calc(var(--px, 0) * 7px), calc(var(--py, 0) * 5px), 0); }
+  .scene h1 { transform: translate3d(calc(var(--px, 0) * -3px), calc(var(--py, 0) * -2px), 0); }
 
-  .cottage:hover .house, .cottage:focus-visible .house { transform: scale(1.03, 1.045); }
-  .plank:hover, .plank:focus-visible { transform: translateX(5px) rotate(-1.5deg); }
+  .bubble { animation: float 6s ease-in-out infinite alternate; }
+  .fintech .bubble { animation-duration: 7.4s; animation-delay: -3s; }
+  .ecommerce .bubble { animation-duration: 6.7s; animation-delay: -5s; }
 
   .popping .bubble { animation-play-state: paused; }
-  .popping .skin { animation: skin .16s ease-out both; }
-  .popping .icon { animation: hop .5s ease-in both; }
-  .popping .burst { animation: burst .46s .08s cubic-bezier(.1, .7, .3, 1) both; }
+  .popping .glass { animation: pop .2s ease-out both; }
+  .popping .burst { animation: burst .46s .06s cubic-bezier(.1, .7, .3, 1) both; }
 }
-
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; }
 }
 
-@keyframes float   { from { transform: translateY(5%); } to { transform: translateY(-9%) rotate(4deg); } }
-@keyframes shimmer { from { opacity: .7; } to { opacity: 1; } }
-@keyframes flicker { 0%, 100% { scale: 1; } 40% { scale: 1.07; } 55% { scale: 1.02; } 75% { scale: 1.1; } }
-@keyframes skin    { from { opacity: 1; } to { opacity: 0; transform: scale(1.22); } }
-@keyframes hop     { 0% { opacity: 1; } 30% { opacity: 1; transform: translateY(-22%) scale(1.12); } 100% { opacity: 0; transform: translateY(130%) scale(.5); } }
-@keyframes burst   { 0% { opacity: 1; transform: scale(.55); } 60% { opacity: 1; } 100% { opacity: 0; transform: scale(1.15); } }
+@keyframes float { from { transform: translateY(0); } to { transform: translateY(-7px); } }
+@keyframes pop   { from { opacity: 1; } to { opacity: 0; transform: scale(1.25); } }
+@keyframes burst { 0% { opacity: 1; transform: scale(.6); } 55% { opacity: 1; } 100% { opacity: 0; transform: scale(1.1); } }
 
 @media (forced-colors: active) {
-  .plank, .plaque, .back { background: Canvas; border: 2px solid LinkText; }
+  .menu, .label, .intro, .scene h1 { background-color: Canvas; }
 }

@@ -1,4 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 400" width="120" height="400">
-  <!-- Signpost pole -->
-<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6B5A4A"/><stop offset="0.6" stop-color="#947D63"/><stop offset="1" stop-color="#C9A06E"/></linearGradient></defs><ellipse cx="60" cy="386" rx="56" ry="10" fill="#1F3D33" opacity=".4"/><path d="M46 388L48 22C48 6 72 6 72 22L74 388z" fill="url(#g)"/><path d="M55 60C58 130 53 190 57 260M65 110C62 190 67 280 63 360" fill="none" stroke="#6B5A4A" stroke-width="2.5" stroke-linecap="round" opacity=".6"/><path d="M20 392C10 372 28 360 38 368C42 352 62 354 64 368C78 356 98 366 96 380C104 384 102 392 98 392z" fill="#3E6B56"/><path d="M38 368C42 352 62 354 64 368C56 362 46 362 38 368z" fill="#7F9A5E"/><circle cx="34" cy="380" r="4" fill="#EDEAE0"/><circle cx="56" cy="374" r="4" fill="#8B6BAE"/><circle cx="80" cy="378" r="4" fill="#EDEAE0"/>
-</svg>

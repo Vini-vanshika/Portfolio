@@ -1,4 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 72" width="240" height="72">
-  <!-- Signpost arrow plank -->
-<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D6BA96"/><stop offset="1" stop-color="#C9A06E"/></linearGradient></defs><path d="M12 8C70 4 140 9 202 6C207 6 210 8 213 12L234 34C236 36 236 39 234 41L212 64C209 67 206 68 202 68C140 65 70 70 12 67C7 67 5 64 5 60C8 46 3 30 5 15C5 10 8 8 12 8z" fill="url(#g)" stroke="#6B5A4A" stroke-width="3"/><path d="M22 20C70 17 90 22 128 19M150 57C176 55 190 58 204 55M20 56C40 58 60 54 84 57" fill="none" stroke="#947D63" stroke-width="2" stroke-linecap="round" opacity=".7"/>
-</svg>

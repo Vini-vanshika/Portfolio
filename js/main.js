@@ -1,9 +1,10 @@
-// Pops a cottage's bubble, then follows its link.
-// Without JavaScript the links still work; they just skip the pop.
+// Without JavaScript the links still work; they just skip the pop and parallax.
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+
+// Pop a cottage's bubble, then follow its link.
 (() => {
   const POP_MS = 480;
   const REDUCED_MS = 120; // no movement, just long enough to see the bubble vanish
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const cottages = [...document.querySelectorAll('.cottage')];
   let leaving = 0;
 
@@ -25,7 +26,36 @@
     leaving = 0;
     cottages.forEach((cottage) => cottage.classList.remove('popping'));
 
-    // Back buttons link to index.html#gaming etc. Return focus to that place.
+    // Back links point to index.html#gaming etc. Return focus to that place.
     if (location.hash) document.getElementById(location.hash.slice(1))?.focus({ preventScroll: true });
   });
+})();
+
+// Gentle parallax for mouse users. It sets one offset for the whole stage, so the
+// photo, click areas, labels and bubbles always move together.
+(() => {
+  const scene = document.querySelector('.scene');
+  const target = { x: 0, y: 0 };
+  const now = { x: 0, y: 0 };
+  let frame = 0;
+
+  const step = () => {
+    now.x += (target.x - now.x) * 0.06;
+    now.y += (target.y - now.y) * 0.06;
+    const settled = Math.abs(target.x - now.x) + Math.abs(target.y - now.y) < 0.004;
+    scene.style.setProperty('--px', now.x.toFixed(4));
+    scene.style.setProperty('--py', now.y.toFixed(4));
+    frame = settled ? 0 : requestAnimationFrame(step);
+  };
+  const aim = (x, y) => {
+    target.x = x;
+    target.y = y;
+    frame ||= requestAnimationFrame(step);
+  };
+
+  scene.addEventListener('pointermove', (event) => {
+    if (event.pointerType !== 'mouse' || reduced.matches) return;
+    aim(1 - (2 * event.clientX) / innerWidth, 1 - (2 * event.clientY) / innerHeight);
+  });
+  document.documentElement.addEventListener('pointerleave', () => aim(0, 0));
 })();

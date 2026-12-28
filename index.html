@@ -4,80 +4,81 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Product design portfolio</title>
-  <meta name="description" content="A product design portfolio with work in gaming, fintech and e-commerce.">
-  <meta name="theme-color" content="#8FAFC4">
-  <link rel="icon" href="assets/illustrations/cottage-gaming.svg" type="image/svg+xml">
-  <link rel="preload" href="assets/fonts/averia-serif-libre-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <meta name="theme-color" content="#1F3D33">
+  <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/gilda-display-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/style.css">
+  <meta name="description" content="Product design for gaming, fintech and e-commerce.">
   <script src="js/main.js" defer></script>
 </head>
 <body>
-  <main class="scene">
-
-    <!-- Backdrop, furthest layer first. Purely decorative. -->
-    <div class="backdrop" aria-hidden="true">
-      <img class="sky" src="assets/illustrations/sky.svg" alt="">
-      <img class="sun" src="assets/illustrations/sun.svg" alt="">
-      <img class="cloud cloud-1" src="assets/illustrations/cloud.svg" alt="">
-      <img class="cloud cloud-2" src="assets/illustrations/cloud.svg" alt="">
-      <img class="hills" src="assets/illustrations/hills.svg" alt="">
-      <div class="pines-far"></div>
-      <img class="lake" src="assets/illustrations/lake.svg" alt="">
-      <img class="glints" src="assets/illustrations/lake-glints.svg" alt="">
-      <img class="pines-left" src="assets/illustrations/pines-left.svg" alt="">
-      <img class="pines-right" src="assets/illustrations/pines-right.svg" alt="">
-      <div class="meadow"></div>
-      <div class="path"></div>
-      <img class="pine-foreground" src="assets/illustrations/pine-foreground.svg" alt="">
-    </div>
-
-    <header class="intro">
-      <h1>Come in, the&nbsp;lights are&nbsp;on.</h1>
-      <p>This is my product design portfolio. Pick&nbsp;a&nbsp;cottage to see the work inside.</p>
+  <div class="scene">
+    <header>
+      <nav class="menu" aria-label="Main">
+        <a id="projects" href="pages/projects.html">Projects</a>
+        <a id="about" href="pages/about.html">About</a>
+        <a id="hello" href="pages/hello.html">Say hello</a>
+      </nav>
     </header>
 
-    <!-- Each cottage and its bubble are one link, so keyboards get one stop per cottage. -->
-    <nav class="village" aria-label="Work by industry">
-      <a class="cottage gaming" id="gaming" href="pages/gaming.html">
-        <img class="house" src="assets/illustrations/cottage-gaming.svg" alt="">
-        <img class="glow" src="assets/illustrations/window-glow.svg" alt="">
-        <span class="plaque">Gaming</span>
-        <span class="bubble">
-          <img class="icon" src="assets/illustrations/icon-game-piece.svg" alt="">
-          <img class="skin" src="assets/illustrations/bubble.svg" alt="">
-          <img class="burst" src="assets/illustrations/bubble-pop.svg" alt="">
-        </span>
-      </a>
-      <a class="cottage fintech" id="fintech" href="pages/fintech.html">
-        <img class="house" src="assets/illustrations/cottage-fintech.svg" alt="">
-        <img class="glow" src="assets/illustrations/window-glow.svg" alt="">
-        <span class="plaque">Fintech</span>
-        <span class="bubble">
-          <img class="icon" src="assets/illustrations/icon-coin.svg" alt="">
-          <img class="skin" src="assets/illustrations/bubble.svg" alt="">
-          <img class="burst" src="assets/illustrations/bubble-pop.svg" alt="">
-        </span>
-      </a>
-      <a class="cottage ecommerce" id="ecommerce" href="pages/ecommerce.html">
-        <img class="house" src="assets/illustrations/cottage-ecommerce.svg" alt="">
-        <img class="glow" src="assets/illustrations/window-glow.svg" alt="">
-        <span class="plaque">E-commerce</span>
-        <span class="bubble">
-          <img class="icon" src="assets/illustrations/icon-basket.svg" alt="">
-          <img class="skin" src="assets/illustrations/bubble.svg" alt="">
-          <img class="burst" src="assets/illustrations/bubble-pop.svg" alt="">
-        </span>
-      </a>
-    </nav>
+    <main>
+      <h1><span>Come in,</span> <span>the lights</span> <span>are on.</span></h1>
 
-    <nav class="signpost" aria-label="Main">
-      <img class="post" src="assets/illustrations/signpost-post.svg" alt="">
-      <a class="plank" id="projects" href="pages/projects.html">Projects</a>
-      <a class="plank" id="about" href="pages/about.html">About</a>
-      <a class="plank" id="hello" href="pages/hello.html">Say hello</a>
-    </nav>
+      <!-- The photo and everything pinned to it. Shapes use the photo's own pixels:
+           "wide" is hero-desktop (1672 x 941), "tall" is hero-mobile (941 x 1672). -->
+      <div class="stage">
+        <picture>
+          <source media="(min-aspect-ratio: 5/4)" srcset="assets/hero-desktop.webp" width="1672" height="941">
+          <img class="photo" src="assets/hero-mobile.webp" width="941" height="1672" fetchpriority="high"
+               alt="Three lit cabins among pine trees beside a lake at sunset, joined by a stone path.">
+        </picture>
+        <div class="shade"></div>
+        <a class="cottage gaming" id="gaming" href="pages/gaming.html">
+          <svg class="wide" viewBox="450 268 300 250" aria-hidden="true">
+            <polygon class="hit" points="450,518 450,440 552,268 750,280 750,518"/>
+            <path class="halo" d="M581 326L636 474L533 470Z"/>
+            <path class="window" d="M581 326L636 474L533 470Z"/>
+          </svg>
+          <svg class="tall" viewBox="200 712 214 190" aria-hidden="true">
+            <polygon class="hit" points="200,902 200,820 262,712 392,718 414,800 414,902"/>
+            <path class="halo" d="M298 755L341 857L251 856Z"/>
+            <path class="window" d="M298 755L341 857L251 856Z"/>
+          </svg>
+          <span class="bubble"><span class="glass"><img src="assets/icons/game-piece.svg" alt=""></span><img class="burst" src="assets/icons/burst.svg" alt=""></span>
+          <span class="label">Gaming</span>
+        </a>
+        <a class="cottage fintech" id="fintech" href="pages/fintech.html">
+          <svg class="wide" viewBox="795 295 395 235" aria-hidden="true">
+            <polygon class="hit" points="795,530 806,400 850,318 910,295 1110,318 1172,390 1184,470 1130,530"/>
+            <path class="halo" d="M846 490C846 420 862 340 915 326C972 330 1000 420 1003 498Z"/>
+            <path class="window" d="M846 490C846 420 862 340 915 326C972 330 1000 420 1003 498Z"/>
+          </svg>
+          <svg class="tall" viewBox="398 728 256 170" aria-hidden="true">
+            <polygon class="hit" points="415,898 415,800 446,740 486,728 604,740 652,810 612,898"/>
+            <path class="halo" d="M434 871C434 820 455 752 492 749C528 753 548 820 552 877Z"/>
+            <path class="window" d="M434 871C434 820 455 752 492 749C528 753 548 820 552 877Z"/>
+          </svg>
+          <span class="bubble"><span class="glass"><img src="assets/icons/coin.svg" alt=""></span><img class="burst" src="assets/icons/burst.svg" alt=""></span>
+          <span class="label">Fintech</span>
+        </a>
+        <a class="cottage ecommerce" id="ecommerce" href="pages/ecommerce.html">
+          <svg class="wide" viewBox="1085 205 485 435" aria-hidden="true">
+            <polygon class="hit" points="1085,640 1085,575 1140,560 1300,205 1505,275 1570,430 1570,640"/>
+            <path class="halo" d="M1326 285L1483 599L1200 576Z"/>
+            <path class="window" d="M1326 285L1483 599L1200 576Z"/>
+          </svg>
+          <svg class="tall" viewBox="590 672 335 308" aria-hidden="true">
+            <polygon class="hit" points="595,980 595,925 625,900 724,672 865,700 925,830 925,980"/>
+            <path class="halo" d="M747 730L849 939L655 921Z"/>
+            <path class="window" d="M747 730L849 939L655 921Z"/>
+          </svg>
+          <span class="bubble"><span class="glass"><img src="assets/icons/basket.svg" alt=""></span><img class="burst" src="assets/icons/burst.svg" alt=""></span>
+          <span class="label">E-commerce</span>
+        </a>
+      </div>
 
-    <img class="wildflowers" src="assets/illustrations/wildflowers.svg" alt="">
-  </main>
+      <p class="intro">Product design for gaming, fintech and <span>e-commerce</span>. Choose a cottage to step inside.</p>
+    </main>
+  </div>
 </body>
 </html>

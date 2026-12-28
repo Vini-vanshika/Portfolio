@@ -1,4 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 274 110" width="274" height="110">
-  <!-- Evening cloud -->
-<defs><linearGradient id="c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F4F2EC" stop-opacity="0.95"/><stop offset="1" stop-color="#EACE9E" stop-opacity="0.75"/></linearGradient></defs><path d="M30 92C6 92 4 62 32 60C34 34 74 26 90 46C104 14 160 14 172 46C196 30 232 42 232 64C262 60 270 92 240 92z" fill="url(#c)"/><path d="M58 92C60 74 92 70 104 82C118 64 158 66 164 84C182 76 204 82 206 92z" fill="#C1B1CA" opacity=".38"/>
-</svg>
