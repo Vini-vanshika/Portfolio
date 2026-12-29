@@ -2,7 +2,7 @@
 // All three are one mesh, drawn in a single call. Each has a small skeleton of joints that the
 // graphics card applies, so moving them costs next to nothing.
 window.LakePeople = window.THREE && ((world, { layout }) => {
-  const { Soup, rgb, shade, mix, random, smooth } = LakeModels, tau = Math.PI * 2;
+  const { rgb, shade, mix, smooth } = LakeModels, { Clay, egg, limb, chain, hook, drum, slab, blend, carve, within, hypot } = LakeClay, tau = Math.PI * 2;
 
   // How she looks. Change a colour here and it changes on all three.
   const LOOK = Object.fromEntries(Object.entries({
@@ -24,168 +24,194 @@ window.LakePeople = window.THREE && ((world, { layout }) => {
 
   /* ----------------------------------------------------------------- Joints */
 
-  const FIXED = 0, TORSO = 1, HEAD = 2, EYES = 3, LEFT = 4, LEFT_FORE = 5, RIGHT = 6, RIGHT_FORE = 7, PROP = 8, JOINTS = 11;
+  const FIXED = 0, TORSO = 1, HEAD = 2, EYES = 3, LEFT = 4, LEFT_FORE = 5, RIGHT = 6, RIGHT_FORE = 7, PROP = 8, ELBOW = 11, JOINTS = 13; // PROP: three, ELBOW: left and right
   const V = (p) => new THREE.Vector3(...p), ONE = new THREE.Vector3(1, 1, 1);
   const joints = Array.from({ length: JOINTS * world.isles.length }, () => new THREE.Matrix4());
 
-  // Like Soup, but every corner also remembers its joint, and parts can be tilted while being built.
-  class Body extends Soup {
-    constructor() { super(); this.joint = FIXED; this.which = []; this.warp = null; }
-    point(p, c) { super.point(this.warp ? this.warp(p) : p, c); this.which.push(this.base + this.joint); }
-  }
   // Turns points about `pivot` by [x, y, z] angles, then moves them.
   const tilt = (pivot, angles, move = [0, 0, 0]) => {
     const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(...angles)), o = V(pivot), m = V(move), v = new THREE.Vector3();
-    return (p) => v.set(...p).sub(o).applyQuaternion(q).add(o).add(m).toArray();
+    return (p, direction) => (direction ? v.set(...p).applyQuaternion(q) : v.set(...p).sub(o).applyQuaternion(q).add(o).add(m)).toArray();
   };
 
   /* ----------------------------------------------------------- Shape of her */
 
-  const even = () => 0.54; // no unevenness in a clump
-  const power = (v, k) => Math.sign(v) * Math.abs(v) ** k;
-  // Stacked rings [height, half width, half depth, forwards], joined into a rounded shape.
-  const corner = ([y, rx, rz, z = 0], a) => [power(Math.sin(a), 0.84) * rx, y, z + power(Math.cos(a), 0.84) * rz];
-  function lathe(s, rings, sides, paint) {
-    const at = (r, i) => corner(r, (i + 0.5) / sides * tau);
-    for (let r = 0; r < rings.length - 1; r++) for (let i = 0; i < sides; i++) s.quad(at(rings[r], i), at(rings[r], i + 1), at(rings[r + 1], i + 1), at(rings[r + 1], i), paint(r, i));
-  }
-
   const NECK = [0, 1.02, 0], CENTRE = 1.27; // height of the middle of her head
-  const SKULL = [[-0.262, 0.03, 0.03, 0.03], [-0.25, 0.1, 0.09, 0.025], [-0.2, 0.17, 0.165, 0.015], [-0.1, 0.222, 0.21], [0.03, 0.236, 0.222], [0.14, 0.222, 0.21], [0.22, 0.15, 0.15], [0.25, 0.03, 0.03]].map(([y, ...r]) => [y + CENTRE, ...r]);
+  const SKIN = { gloss: 0.12 }, HAIR = { gloss: 0.17 }, CLOTH = { gloss: 0.05 };
+  const bump = (x, y, w, h) => Math.exp(-((x / w) ** 2) - (y / h) ** 2);
+
+  const FACE = blend(0.08, egg(0, CENTRE - 0.01, 0, 0.236, 0.25, 0.222), egg(0, CENTRE - 0.105, 0.012, 0.202, 0.152, 0.196));
   function faceAt(x, y) { // how far forward her face is at that spot
-    const r = SKULL.findIndex((ring) => ring[0] > y), [a, b] = [SKULL[r - 1], SKULL[r]], t = (y - a[0]) / (b[0] - a[0]);
-    const ring = a.map((v, i) => i ? (v || 0) + ((b[i] || 0) - (v || 0)) * t : y), [p, q] = [1, 3].map((i) => corner(ring, i / 24 * tau));
-    const k = Math.abs(x) <= p[0] ? 0 : Math.min(1, (Math.abs(x) - p[0]) / (q[0] - p[0]));
-    return p[2] + (q[2] - p[2]) * k;
+    let a = 0, b = 0.4;
+    for (let i = 0; i < 18; i++) { const m = (a + b) / 2; if (FACE(x, y, m) < 0) a = m; else b = m; }
+    return a;
   }
+  const on = (x, y, out = 0) => [x, y + CENTRE, faceAt(x, y + CENTRE) + out];
 
-  // The hair's outline from crown to shoulders: [how far out, height from the middle of her head]
-  const HAIR = [[0, 0.292], [0.13, 0.284], [0.215, 0.225], [0.258, 0.12], [0.272, 0], [0.276, -0.12], [0.27, -0.24], [0.246, -0.335]];
+  // Her hair as if it covered her whole head, in soft locks that fall from the parting
+  const HULL = blend(0.1, egg(0, CENTRE + 0.02, -0.006, 0.274, 0.275, 0.27), limb([0, CENTRE - 0.02, -0.006], [0, CENTRE - 0.2, -0.012], 0.27, 0.258));
+  const bob = (press = 0) => { // `press` flattens the front, for the headset
+    const locks = (x, y, z) => { const a = Math.atan2(x - 0.05, z + 0.02), r = hypot(x - 0.05, z + 0.02); return (0.5 + 0.5 * Math.cos(a * 9 + 1.4 * Math.sin(a))) ** 2 * smooth(0.06, 0.25, r); };
+    const f = (x, y, z) => { const p = press && press * smooth(0, 0.12, z) * smooth(CENTRE + 0.22, CENTRE + 0.12, y) * smooth(CENTRE - 0.2, CENTRE - 0.1, y); return HULL(x, y, z) + 0.01 * locks(x, y, z) * (1 - p) + 0.012 * p; }; f.box = HULL.box;
+    return within(0.1, f, (x, y, z) => CENTRE - 0.345 + 0.018 * locks(x, y, z) - y);
+  };
+  const VISOR = CENTRE + 0.002;
+  const SHELL_SHAPE = (() => { // the headset, bulging a little, up and down as well as sideways
+    const block = slab([0, VISOR, 0.25], [0.2, 0.102, 0.066], 0.064), f = (x, y, z) => block(x, y, z + 1.4 * x * x + 2.6 * (y - VISOR) ** 2) * 0.82;
+    f.box = [[-0.2, VISOR - 0.102, 0.1], [0.2, VISOR + 0.102, 0.316]];
+    return carve(0.035, f, egg(0, VISOR - 0.128, 0.26, 0.05, 0.05, 0.14));
+  })();
 
-  // A slim virtual reality headset with a strap around and over her hair
-  const SHELL = rgb('#F3F1EE'), GLASS = rgb('#20242D'), LIGHT = rgb('#3FD8F0');
+  // ... and cut away in front of her face, leaving a side-swept fringe
+  const haircut = (hair, low, part) => carve(0.055, hair, (x, y, z) => {
+    const fringe = CENTRE + low + part * Math.exp(-(((x - 0.062) / 0.042) ** 2)) + 0.006 * Math.cos((x - 0.062) * 48) - 1.3 * Math.min(0, x + 0.04) ** 2 - 1.8 * Math.max(0, x - 0.1) ** 2;
+    const side = Math.abs(x) - 0.17 - 0.035 * smooth(CENTRE - 0.08, CENTRE - 0.33, y), up = (y - fringe) * 0.8, front = 0.05 - 0.17 * smooth(CENTRE - 0.14, CENTRE - 0.26, y) - z;
+    return Math.min(Math.max(side, up, front), 0) + hypot(Math.max(side, 0), Math.max(up, 0), Math.max(front, 0));
+  });
+
+  // A white visor, rounded all over and curved around her face, with one dark glass front and a cloth strap
+  const SHELL = rgb('#F4F2EF'), GLASS = rgb('#0E1118'), STRAP = rgb('#BDB8BB');
+  const HAIR_DOWN = haircut(bob(), 0.106, 0.03), HAIR_BACK = haircut(bob(1), 0.04, 0);
+  const WORN = (x, y, z) => Math.min(HAIR_BACK(x, y, z), SHELL_SHAPE(x, y, z)), BEHIND = (x, y, z) => Math.min(FACE(x, y, z), SHELL_SHAPE(x, y, z));
   function visor(s) {
-    const y = CENTRE, ring = (z, x, lo, hi) => [[-x, y + lo, z], [x, y + lo, z], [x, y + hi, z], [-x, y + hi, z]];
-    const wrap = (a, b, c) => { for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; s.quad(a[i], a[j], b[j], b[i], c); } };
-    const [foam, back, front, glass] = [ring(0.12, 0.175, -0.088, 0.084), ring(0.215, 0.19, -0.092, 0.09), ring(0.29, 0.162, -0.056, 0.07), ring(0.295, 0.14, -0.042, 0.056)];
-    wrap(foam, back, shade(GLASS, 1.3)); wrap(back, front, SHELL); wrap(front, glass, shade(SHELL, 0.7)); s.quad(...glass, GLASS);
-    for (const x of [-0.08, 0.08]) s.clump(x, y + 0.007, 0.296, 0.017, 0.022, 0.006, shade(GLASS, 3.2), even);
-    s.box(-0.022, y + 0.001, 0.294, 0.022, y + 0.014, 0.3, LIGHT);
-    const strap = (a, h) => { const back = smooth(1.4, 2.6, Math.abs(a > Math.PI ? a - tau : a)) * 0.02; return corner([y + h, 0.29, 0.282, 0.004 - back], a); };
-    const turns = Array.from({ length: 15 }, (_, i) => 1.0 + i / 14 * (tau - 2));
-    for (let i = 0; i < 14; i++) s.quad(strap(turns[i], -0.036), strap(turns[i + 1], -0.036), strap(turns[i + 1], 0.026), strap(turns[i], 0.026), shade(SHELL, 0.86));
-    for (const k of [-1, 1]) { const a = strap(k > 0 ? 1.0 : tau - 1.0, -0.036), b = strap(k > 0 ? 1.0 : tau - 1.0, 0.026); s.quad([k * 0.172, y - 0.036, 0.2], a, b, [k * 0.172, y + 0.026, 0.2], shade(SHELL, 0.86)); }
-    const over = [[0.08, 0.235], [0.14, 0.278], [0.24, 0.238], [0.301, 0.14], [0.312, 0], [0.3, -0.15], [0.238, -0.246], [0.12, -0.294], [0.02, -0.312]];
-    for (let i = 0; i < over.length - 1; i++) { const [h, z] = over[i], [n, m] = over[i + 1]; s.quad([-0.026, y + h, z], [0.026, y + h, z], [0.026, y + n, m], [-0.026, y + n, m], shade(SHELL, 0.92)); }
+    s.add(SHELL_SHAPE, SHELL, { cell: 0.0155, gloss: 0.35, under: FACE });
+    const glass = (t) => { // a wide rounded shape with room for her nose
+      const a = t * tau, c = Math.cos(a), k = Math.sin(a), p = 0.55, x = Math.sign(c) * Math.abs(c) ** p * 0.177, y = Math.sign(k) * Math.abs(k) ** p * 0.077;
+      return [x, y + (k < 0 ? 0.021 * bump(x, 0, 0.045, 1) : 0)];
+    };
+    s.pad(SHELL_SHAPE, [0, VISOR + 0.001], glass, 0.006, GLASS, { count: 72, round: 0.008, gloss: 1 });
+    const band = Array.from({ length: 24 }, (_, i) => { // from one side of the visor round the back of her hair to the other
+      const a = 0.62 + i / 23 * (tau - 1.24), u = Math.sin(a), w = Math.cos(a), y = VISOR - 0.004; let lo = 0.1, hi = 0.4;
+      for (let n = 0; n < 16; n++) { const m = (lo + hi) / 2; if (HULL(u * m, y, w * m) < 0) lo = m; else hi = m; }
+      return [u * lo, y, w * lo];
+    });
+    s.cord(band, 0.0125, STRAP, { up: [0, 1, 0], wide: 0.037, sides: 14, steps: 3, gloss: 0.02 });
   }
 
   function head(s, mood, headset) {
     s.joint = HEAD;
-    lathe(s, [[0.95, 0.075, 0.07], [1.06, 0.07, 0.066]], 8, () => shade(LOOK.skin, 0.82));
-    lathe(s, SKULL, 12, (r, i) => r > 4 || (i > 1 && i < 9) ? LOOK.hair : shade(LOOK.skin, 0.94 + r * 0.02)); // dark where her hair covers it
-    const on = (x, y, out = 0) => [x, y + CENTRE, faceAt(x, y + CENTRE) + out];
+    s.add(limb([0, 0.92, 0], [0, 1.06, 0], 0.072), shade(LOOK.skin, 0.82), { ...SKIN, under: FACE });
+    const cheeks = ([x, y, z]) => mix(LOOK.skin, LOOK.blush, z > 0 ? 0.55 * bump(Math.abs(x) - 0.145, y - CENTRE + 0.09, 0.045, 0.035) : 0);
+    s.add(FACE, cheeks, { ...SKIN, under: headset ? WORN : HAIR_DOWN });
+    s.add(headset ? HAIR_BACK : HAIR_DOWN, LOOK.hair, { cell: 0.0185, ...HAIR, under: headset ? BEHIND : FACE });
+    s.pad(FACE, [0, CENTRE - 0.064], (t) => [Math.cos(t * tau) * 0.0175, Math.sin(t * tau) * 0.0145], 0.011, shade(LOOK.skin, 1.03), { round: 0.0125, count: 20, ...SKIN }); // nose
     if (headset) visor(s);
     else for (const k of [-1, 1]) {
-      const eye = (y, out) => on(k * 0.092, y, out);
-      s.clump(...eye(-0.018, -0.003), 0.043, 0.05, 0.013, LOOK.whites, even);
+      const oval = (rx, ry) => (t) => [Math.cos(t * tau) * rx, Math.sin(t * tau) * ry], above = (d) => (x, y, z) => FACE(x, y, z) - d, at = [k * 0.092, CENTRE - 0.018];
+      s.pad(FACE, at, oval(0.041, 0.05), 0.0045, LOOK.whites, { count: 40, gloss: 0.25 });
       s.joint = EYES; // these move when she looks around
-      s.clump(...eye(-0.018, 0.0075), 0.0245, 0.035, 0.011, LOOK.eyes, even);
-      s.clump(...eye(-0.004, 0.0185).map((v, i) => i ? v : v + 0.008), 0.008, 0.01, 0.005, [1, 1, 1], even);
+      s.pad(above(0.003), at, oval(0.0245, 0.035), 0.005, LOOK.eyes, { count: 32, gloss: 0.3 });
+      s.pad(above(0.0075), [at[0] + 0.008, at[1] + 0.014], oval(0.0078, 0.0098), 0.003, [1, 1, 1], { count: 16, gloss: 0 });
       s.joint = HEAD;
-      const lash = [[0.047, 0.019], [0.073, 0.036], [0.108, 0.028], [0.137, -0.009]].map(([x, y]) => on(k * x, y, 0.009));
-      for (let i = 0; i < 3; i++) s.beam(lash[i], lash[i + 1], 0.009, 0.016, LOOK.hair, [0, 0, 1]);
-      const brow = [[0.064, 0.09], [0.097, 0.089], [0.13, 0.052]].map(([x, y]) => on(k * x, y, 0.006)); // seen from above, the outer ends look higher
-      for (let i = 0; i < 2; i++) s.beam(brow[i], brow[i + 1], 0.01, 0.01, LOOK.hair, [0, 0, 1]);
+      s.cord([[0.045, 0.012], [0.062, 0.031], [0.092, 0.037], [0.12, 0.022], [0.139, -0.009]].map(([x, y]) => on(k * x, y, 0.008)), 0.0065, LOOK.hair, { sides: 6, steps: 3 });
+      s.cord([[0.056, 0.081], [0.08, 0.094], [0.108, 0.088], [0.133, 0.062]].map(([x, y]) => on(k * x, y, 0.003)), 0.0062, LOOK.hair, { sides: 6, steps: 4 }); // seen from above, the outer ends look higher
     }
-    for (const k of [-1, 1]) s.clump(...on(k * 0.138, -0.092, -0.004), 0.034, 0.02, 0.01, mix(LOOK.skin, LOOK.blush, 0.6), even);
-    s.clump(...on(0, -0.062, 0.004), 0.017, 0.015, 0.018, shade(LOOK.skin, 1.04), even);
-    const smile = [[-0.05, -0.112], [-0.026, -0.132], [0, -0.138], [0.026, -0.132], [0.05, -0.112]].map(([x, y]) => on(x, y, mood === 'laugh' ? 0.024 : 0.012));
-    if (mood === 'laugh') for (let i = 1; i < 4; i++) s.tri(smile[0], ...[smile[i], smile[i + 1]].map(([x, y, z]) => [x * 1.1, y - 0.034, z]), LOOK.lips);
-    else for (let i = 0; i < 4; i++) s.beam(smile[i], smile[i + 1], 0.012, 0.01, LOOK.lips, [0, 0, 1]);
-
-    // Hair: one sheet from the crown down to the shoulders, cut short over the forehead with a side parting.
-    const COLUMNS = 22, ROWS = 8, fall = HAIR;
-    const strand = (i, j) => {
-      const a = (i + 0.5) / COLUMNS * tau, turn = Math.abs(a > Math.PI ? a - tau : a), side = a > Math.PI ? -1 : 1;
-      const fringe = side < 0 ? 0.44 - 0.07 * smooth(0.25, 0.9, turn) : 0.36 + 0.1 * smooth(0, 0.35, turn) * (1 - smooth(0.4, 0.95, turn));
-      const length = fringe + (1 - fringe) * smooth(0.78, 1.02, turn) - (i % 2 ? 0.022 : 0) * smooth(1, 1.2, turn);
-      const t = j / (ROWS - 1) * length * (fall.length - 1), n = Math.min(fall.length - 2, Math.floor(t)), f = t - n;
-      const r = fall[n][0] + (fall[n + 1][0] - fall[n][0]) * f, y = fall[n][1] + (fall[n + 1][1] - fall[n][1]) * f;
-      const back = smooth(1.4, 2.6, turn) * 0.02;
-      return corner([CENTRE + y, r, r * 0.97, 0.004 - back], a);
-    };
-    for (let i = 0; i < COLUMNS; i++) for (let j = 0; j < ROWS - 1; j++) {
-      const gloss = j === 2 ? 0.75 : j === 1 || j === 3 ? 0.35 : 0, tone = shade(mix(LOOK.hair, LOOK.shine, gloss), 0.9 + (i * 7 % 5) * 0.05);
-      s.quad(strand(i, j + 1), strand(i + 1, j + 1), strand(i + 1, j), strand(i, j), tone);
-    }
+    if (mood === 'laugh') { // an open smile, pressed onto her face
+      const grin = (t) => { const a = t * tau, k = Math.sin(a); return [Math.cos(a) * 0.05, k > 0 ? 0.006 * k : 0.04 * k]; };
+      s.pad(FACE, [0, CENTRE - 0.123], grin, 0.004, LOOK.lips, { count: 32, gloss: 0.1 });
+    } else s.cord([[-0.05, -0.114], [-0.026, -0.132], [0, -0.138], [0.026, -0.132], [0.05, -0.114]].map(([x, y]) => on(x, y, 0.002)), 0.0068, LOOK.lips, { sides: 6, steps: 3 });
   }
 
-  function torso(s) {
+  // From elbow to hand and beyond: 0 at the elbow, 1 at the hand. Whatever she holds is fixed to `fist`.
+  const down = ({ E, H }, t) => E.map((v, i) => v + (H[i] - v) * t), fist = (arm) => down(arm, 1.08);
+
+  // Hoodie and sleeves in one piece. The sleeves bend softly at the shoulder and the elbow.
+  const flat = (f, k) => { const g = (x, y, z) => f(x, y, z / k) * k; g.box = f.box.map(([x, y, z]) => [x, y, z * k]); return g; };
+  const TRUNK = blend(0.07, flat(limb([0, 0.64, 0], [0, 0.84, 0], 0.205, 0.18), 0.77), egg(0, 0.9, -0.005, 0.185, 0.095, 0.115));
+  function hoodie(s, pose) {
     s.joint = TORSO;
-    lathe(s, [[0.47, 0.11, 0.09], [0.475, 0.19, 0.145], [0.535, 0.2, 0.15], [0.54, 0.212, 0.16], [0.7, 0.208, 0.16], [0.86, 0.196, 0.146], [0.95, 0.155, 0.12], [1.0, 0.085, 0.08]], 12, (r) => r < 2 ? LOOK.cuffs : shade(LOOK.hoodie, 0.95 + r * 0.015));
-    s.hexa([[-0.12, 0.56, 0.172], [0.12, 0.56, 0.172], [0.12, 0.56, 0.1], [-0.12, 0.56, 0.1], [-0.075, 0.7, 0.172], [0.075, 0.7, 0.172], [0.075, 0.7, 0.1], [-0.075, 0.7, 0.1]], shade(LOOK.hoodie, 0.86)); // front pocket
-    s.clump(0, 0.985, -0.1, 0.19, 0.085, 0.12, shade(LOOK.hoodie, 0.9), even);                                       // hood
-    for (const k of [-1, 1]) s.beam([k * 0.045, 0.955, 0.118], [k * 0.05, 0.82, 0.16], 0.014, 0.014, LOOK.cord, [0, 0, 1]);
+    const sleeves = [[pose.left, LEFT], [pose.right, RIGHT]].map(([arm, joint]) => {
+      const { S, E, H } = arm, wrist = down(arm, 0.74), u = V(E).sub(V(S)).normalize(), f = V(H).sub(V(E)).normalize(), half = u.clone().add(f).normalize().toArray();
+      return { arm, joint, wrist, f: f.toArray(), solid: blend(0.012, limb(S, E, 0.08, 0.07), limb(E, wrist, 0.07, 0.063)), high: ([x, y, z]) => ((x - S[0]) * u.x + (y - S[1]) * u.y + (z - S[2]) * u.z) / V(E).distanceTo(V(S)), past: ([x, y, z]) => (x - E[0]) * half[0] + (y - E[1]) * half[1] + (z - E[2]) * half[2] };
+    });
+    const body = within(0.025, TRUNK, (x, y) => 0.475 - y);
+    const bends = (p) => { // which joints carry this point
+      const { joint, solid, past, high } = sleeves[p[0] > 0 ? 0 : 1], arm = Math.max(smooth(-0.03, 0.055, body(...p) - solid(...p)), solid(...p) < 0.01 ? smooth(0.3, 0.65, high(p)) : 0), bend = 2 * smooth(-0.075, 0.075, past(p)), elbow = ELBOW + (joint === LEFT ? 0 : 1);
+      return arm < 0.99 || !bend ? [TORSO, joint, arm] : bend < 1 ? [joint, elbow, bend] : [elbow, joint + 1, bend - 1];
+    };
+    s.add(blend(0.035, body, ...sleeves.map((a) => a.solid)), LOOK.hoodie, { cell: 0.0245, joint: bends, ...CLOTH });
+    s.cord(Array.from({ length: 16 }, (_, i) => [Math.sin(i / 16 * tau) * 0.184, 0.5, Math.cos(i / 16 * tau) * 0.141]), 0.023, LOOK.cuffs, { closed: true, up: [0, 1, 0], wide: 0.034, sides: 14, steps: 3, ...CLOTH }); // hem
+    const collar = Array.from({ length: 11 }, (_, i) => { const a = i / 10 * tau; return [Math.sin(a) * 0.112, 0.962 - 0.026 * Math.cos(a), Math.cos(a) * 0.082 - 0.012]; });
+    s.add(blend(0.05, egg(0, 0.965, -0.125, 0.15, 0.085, 0.085), chain(collar, 0.036)), shade(LOOK.hoodie, 0.93), { ...CLOTH, under: body }); // hood
+    const front = (x, y) => { let a = 0, b = 0.3; for (let i = 0; i < 16; i++) { const m = (a + b) / 2; if (body(x, y, m) < 0) a = m; else b = m; } return a; };
+    const corners = [[0.125, -0.075], [0.125, -0.01], [0.082, 0.072], [-0.082, 0.072], [-0.125, -0.01], [-0.125, -0.075]];
+    const pocket = (t) => { // the corners, rounded
+      const n = corners.length, k = t * n, i = Math.floor(k), f = k - i, [a, b, c] = [corners[i], corners[(i + 1) % n], corners[(i + 2) % n]], u = f < 0.5 ? 0 : 1, q = 0.36;
+      const mix2 = (p, r, v) => [p[0] + (r[0] - p[0]) * v, p[1] + (r[1] - p[1]) * v], from = mix2(b, a, q), to = mix2(b, c, q);
+      if (f > 0.6) return mix2(to, mix2(c, b, q), (f - 0.6) / 0.4); const w = f / 0.6; return mix2(mix2(from, b, w), mix2(b, to, w), w);
+    };
+    s.pad(body, [0, 0.632], pocket, 0.011, shade(LOOK.hoodie, 0.9), { count: 60, ...CLOTH }); // front pocket
+    for (const k of [-1, 1]) s.cord([[0.042, 0.94], [0.047, 0.89], [0.05, 0.82]].map(([x, y]) => [k * x, y, front(x, y) + 0.006]), 0.0075, LOOK.cord, { sides: 6, steps: 3, ...CLOTH });
+    for (const { arm, joint, wrist } of sleeves) { s.joint = joint + 1; s.drum(down(arm, 0.65), down(arm, 0.83), 0.07, 0.024, LOOK.cuffs, CLOTH); }
   }
 
-  // An arm from shoulder to elbow to hand. Whatever it holds is fixed to the fist.
-  const fist = ({ E, H }) => E.map((v, i) => v + (H[i] - v) * 1.08);
-  function arm(s, { S, E, H }, upper, fore, closed) {
-    const along = (t) => E.map((v, i) => v + (H[i] - v) * t);
-    s.joint = upper;
-    s.clump(...S, 0.084, 0.08, 0.084, LOOK.hoodie, even);
-    s.limb(S, E, 0.08, 0.068, LOOK.hoodie, 7);
-    s.joint = fore;
-    s.clump(...E, 0.07, 0.07, 0.07, LOOK.hoodie, even);
-    s.limb(E, along(0.7), 0.068, 0.06, LOOK.hoodie, 7);
-    s.limb(along(0.66), along(0.82), 0.066, 0.064, LOOK.cuffs, 7);
-    s.limb(along(0.8), along(1), 0.042, 0.05, LOOK.skin, 6);
-    if (closed) { s.clump(...fist({ E, H }), 0.058, 0.056, 0.056, LOOK.skin, even); return; }
-    // An open hand in line with the arm, thumb towards her middle
-    const tip = along(1.42), thumb = [Math.sign(-H[0]) * 0.055, 0.02, 0.012], palm = along(1.08);
-    s.limb(along(1), palm, 0.05, 0.056, LOOK.skin, 7); s.limb(palm, tip, 0.056, 0.038, LOOK.skin, 7); s.clump(...tip, 0.038, 0.038, 0.034, LOOK.skin, even);
-    s.limb(palm, palm.map((v, i) => v + thumb[i] * 1.5), 0.024, 0.017, LOOK.skin, 5);
+  /* ----------------------------------------------------------------- Hands */
+
+  // Places around a hand: `f` along the forearm, `a` along whatever it grips (thumb side up), `p` out of the palm.
+  function palm(arm, grip, inward) {
+    const F = V(arm.H).sub(V(arm.E)).normalize(), P = V(inward), A = V(grip).addScaledVector(F, -V(grip).dot(F)).normalize();
+    P.crossVectors(A, F); if (P.dot(V(inward)) < 0) P.negate();
+    const C = fist(arm); return (f, a, p) => C.map((v, i) => v + F.getComponent(i) * f + A.getComponent(i) * a + P.getComponent(i) * p);
+  }
+  const FINGERS = [0.037, 0.0125, -0.0125, -0.037], HAND = { cell: 0.0115, ...SKIN };
+  // A hand closed around something that runs along `a` through (0.012, a, 0.004)
+  function grasp(s, at) {
+    const mitt = blend(0.03, limb(at(-0.075, 0, -0.012), at(-0.03, 0, -0.012), 0.036, 0.04), limb(at(-0.022, 0.02, -0.018), at(0.014, 0.022, -0.026), 0.032, 0.026), limb(at(-0.022, -0.02, -0.018), at(0.014, -0.022, -0.026), 0.032, 0.026));
+    const unit = (to) => to.map((v, i) => v - at(0, 0, 0)[i]), F = unit(at(1, 0, 0)), P = unit(at(0, 0, 1));
+    const fingers = FINGERS.map((a, i) => hook(at(0.014, a, 0.004), F, P, 0.037, i === 3 ? 0.0165 : 0.0185, -1.9, 2.1)); // curled round it
+    const thumb = chain([at(-0.035, 0.03, 0.006), at(-0.006, 0.054, 0.03), at(0.03, 0.05, 0.036)], 0.0195);
+    s.add(blend(0.008, mitt, ...fingers, thumb), LOOK.skin, HAND);
+  }
+  // An open hand in line with the arm, thumb towards her middle
+  function open(s, at) {
+    const reach = [0.09, 0.104, 0.1, 0.08];
+    s.add(blend(0.009, limb(at(-0.075, 0, 0), at(-0.02, 0, 0), 0.036, 0.04), limb(at(-0.01, 0.018, 0), at(0.034, 0.022, 0), 0.032, 0.028), limb(at(-0.01, -0.018, 0), at(0.034, -0.022, 0), 0.032, 0.028),
+      ...FINGERS.map((a, i) => chain([at(0.036, a * 0.95, 0), at(0.036 + reach[i] * 0.55, a * 1.16, 0.001), at(0.036 + reach[i], a * 1.32, 0.008)], 0.0182)), chain([at(-0.02, 0.03, 0.008), at(0.02, 0.07, 0.012), at(0.055, 0.092, 0.014)], 0.018)), LOOK.skin, HAND);
   }
 
+  const JEANS = blend(0.06, ...[-1, 1].map((k) => blend(0.01, limb([k * 0.088, 0.44, 0], [k * 0.103, 0.3, 0.008], 0.098, 0.086), limb([k * 0.103, 0.3, 0.008], [k * 0.111, 0.14, 0], 0.086, 0.077))));
+  const SHOES = [-1, 1].map((k) => {
+    const x = k * 0.112, toe = [x + k * 0.012, 0.05, 0.112], sole = limb([x, 0.018, -0.022], [toe[0], 0.018, toe[2]], 0.071, 0.069), low = (a, b, c) => sole(a, 0.018, c);
+    low.box = [[sole.box[0][0], 0, sole.box[0][2]], [sole.box[1][0], 0.036, sole.box[1][2]]];
+    return [x, within(0.02, blend(0.06, limb([x, 0.062, -0.022], toe, 0.066, 0.063), egg(x, 0.09, -0.008, 0.062, 0.05, 0.066)), (a, b) => 0.02 - b), within(0.016, low, (a, b) => Math.abs(b - 0.018) - 0.018)];
+  });
   function legs(s) {
     s.joint = FIXED;
-    for (const k of [-1, 1]) {
-      const hip = [k * 0.098, 0.52, 0], knee = [k * 0.105, 0.3, 0.012], [x, y, z] = [k * 0.112, 0.075, 0], low = [k * 0.111, 0.107, 0.002], w = 0.068;
-      s.limb(hip, knee, 0.098, 0.084, LOOK.jeans, 7); s.limb(knee, low, 0.084, 0.072, LOOK.jeans, 7); s.limb(low, [x, y, z], 0.08, 0.08, LOOK.turnups, 7);
-      s.hexa([[x - w, 0, z + 0.17], [x + w, 0, z + 0.17], [x + w, 0, z - 0.08], [x - w, 0, z - 0.08], [x - w * 0.7, y - 0.035, z + 0.15], [x + w * 0.7, y - 0.035, z + 0.15], [x + w * 0.8, y + 0.02, z - 0.07], [x - w * 0.8, y + 0.02, z - 0.07]], LOOK.shoes);
-    }
+    s.add(JEANS, LOOK.jeans, { cell: 0.028, ...CLOTH });
+    for (const [x, shoe, sole] of SHOES) { s.drum([x, 0.07, 0], [x, 0.132, 0], 0.086, 0.024, LOOK.turnups, CLOTH); s.add(shoe, LOOK.shoes, { cell: 0.019, gloss: 0.1 }); s.add(sole, shade(LOOK.shoes, 0.8), { cell: 0.0165, gloss: 0.05 }); }
   }
 
   /* --------------------------------------------------- What she is holding */
 
-  function controller(s, joint, [x, y, z], side) { // grip, buttons and a tracking ring
+  // A slim handle through the hand. Its top flattens into a plate that carries a thin tracking ring.
+  function controller(s, joint, at) {
     s.joint = joint;
-    s.limb([x, y - 0.075, z - 0.02], [x, y + 0.055, z + 0.022], 0.026, 0.028, GLASS, 6);
-    s.clump(x, y + 0.075, z + 0.035, 0.042, 0.028, 0.046, SHELL, even);
-    s.box(x - 0.012, y + 0.098, z + 0.025, x + 0.012, y + 0.108, z + 0.05, side > 0 ? LIGHT : rgb('#F2644B'));
-    const ring = (i) => { const a = i / 10 * tau; return [x + Math.cos(a) * 0.078, y + 0.085 + Math.sin(a) * 0.045, z + 0.075 + Math.sin(a) * -0.062]; };
-    for (let i = 0; i < 10; i++) s.beam(ring(i), ring(i + 1), 0.022, 0.022, SHELL, [0, 0.8, 0.6]);
+    const o = at(0, 0, 0), way = (f, a) => at(f, a, 0).map((v, i) => v - o[i]), up = way(0.42, 0.9), out = way(0.9, -0.42), middle = at(0.036, 0.128, 0.004), R = 0.076, move = (p, d, t) => p.map((v, i) => v + d[i] * t);
+    const plate = within(0.03, drum(move(middle, out, -0.012), move(middle, out, 0.012), R, 0.0115), (x, y, z) => (x - middle[0]) * up[0] + (y - middle[1]) * up[1] + (z - middle[2]) * up[2] + 0.026);
+    s.add(blend(0.035, limb(at(0, -0.128, 0.004), at(0.014, -0.03, 0.004), 0.0205), limb(at(0.014, -0.03, 0.004), at(0.016, 0.075, 0.004), 0.0205, 0.0225), plate), SHELL, { cell: 0.0115, gloss: 0.3 });
+    const side = at(0, 0, 1).map((v, i) => v - o[i]);
+    s.cord(Array.from({ length: 12 }, (_, i) => { const t = i / 12 * tau; return move(move(middle, up, Math.cos(t) * R), side, Math.sin(t) * R); }), 0.0068, SHELL, { closed: true, steps: 3, sides: 6, gloss: 0.3 });
   }
 
   const COINS = [[0.42, 0.98, 0.32], [0.56, 1.23, 0.22], [0.43, 1.5, 0.18]];
-  function wallet(s) {
-    const at = [0.13, 0.87, 0.33], lean = tilt(at, [-0.3, 0.1, 0.08]), [x, y, z] = at;
-    const leather = rgb('#7B4A2D');
+  function wallet(s, arm) {
+    const at = [0.13, 0.87, 0.33], lean = tilt(at, [-0.3, 0.1, 0.08]), [x, y, z] = at, leather = rgb('#7B4A2D');
     s.joint = LEFT_FORE; s.warp = lean;
-    s.box(x - 0.13, y - 0.02, z - 0.012, x + 0.1, y + 0.135, z + 0.0, rgb('#8FB98A'));                      // a note
-    s.box(x - 0.06, y, z + 0.004, x + 0.12, y + 0.112, z + 0.014, rgb('#F3E3C8'));                        // a card
-    s.box(x - 0.15, y - 0.1, z - 0.032, x + 0.15, y + 0.075, z - 0.014, shade(leather, 0.8));             // back
-    s.box(x - 0.15, y - 0.1, z + 0.016, x + 0.15, y + 0.06, z + 0.036, leather);                          // front
-    s.box(x + 0.05, y - 0.045, z + 0.036, x + 0.15, y + 0.01, z + 0.046, shade(leather, 1.35)); s.box(x + 0.068, y - 0.03, z + 0.046, x + 0.095, y - 0.004, z + 0.053, rgb('#F2C14B'));
+    const card = (l, r, b, t, c, thick, colour) => s.add(slab([x + (l + r) / 2, y + (b + t) / 2, z + c], [(r - l) / 2, (t - b) / 2, thick], 0.0055), colour, { cell: 0.018, gloss: 0.05 });
+    card(-0.13, 0.1, -0.04, 0.135, -0.007, 0.0065, rgb('#8FB98A')); card(-0.06, 0.12, -0.04, 0.112, 0.01, 0.0065, rgb('#F3E3C8')); // a note and a card
+    s.add(slab([x, y - 0.012, z - 0.022], [0.152, 0.09, 0.0125], 0.0115), shade(leather, 0.85), { cell: 0.019, gloss: 0.2 });
+    s.add(blend(0.012, slab([x, y - 0.02, z + 0.026], [0.152, 0.082, 0.014], 0.013), slab([x, y - 0.094, z + 0.002], [0.15, 0.014, 0.036], 0.0135)), leather, { cell: 0.018, gloss: 0.2 });
+    s.add(slab([x + 0.108, y - 0.018, z + 0.04], [0.048, 0.03, 0.0095], 0.009), shade(leather, 1.35), { cell: 0.014, gloss: 0.2 });
+    s.add(egg(x + 0.082, y - 0.018, z + 0.049, 0.014, 0.014, 0.007), rgb('#F2C14B'), { cell: 0.006, gloss: 0.6 });
+    s.warp = null;
+    // Fingers behind the wallet, thumb in front of it
+    const back = (u, v) => lean([x + u, y + v, z - 0.052]), front = (u, v) => lean([x + u, y + v, z + 0.052]), root = down(arm, 0.8), heel = lean([x + 0.168, y - 0.075, z - 0.028]);
+    s.add(blend(0.014, limb(root, heel, 0.037, 0.04), limb(heel, back(0.11, -0.03), 0.038, 0.026), ...[0.04, 0.006, -0.028, -0.062].map((v) => chain([back(0.12, v * 0.8 - 0.02), back(0.03, v)], 0.0175)),
+      chain([heel, lean([x + 0.178, y - 0.058, z + 0.03]), front(0.142, -0.036)], 0.0205)), LOOK.skin, HAND);
     COINS.forEach(([cx, cy, cz], n) => {
-      s.joint = PROP + n;
-      const r = 0.12, t = 0.02, gold = [0.72, 0.32, 0.0], rim = (k, d, f) => { const a = k / 10 * tau; return [cx + Math.cos(a) * r * f, cy + Math.sin(a) * r * f, cz + d]; };
-      const edge = [0.34, 0.1, 0.0], face = tilt([cx, cy, cz], [-0.35, 0.35 - n * 0.35, 0]);
-      s.warp = face;
-      for (let k = 0; k < 10; k++) {
-        s.quad(rim(k, -t, 1), rim(k + 1, -t, 1), rim(k + 1, t, 1), rim(k, t, 1), edge);
-        for (const d of [-1, 1]) { s.quad(...(d > 0 ? [0, 1, 2, 3] : [3, 2, 1, 0]).map((q) => [rim(k, d * t, 0.74), rim(k, d * t, 1), rim(k + 1, d * t, 1), rim(k + 1, d * t, 0.74)][q]), edge); s.tri(...(d > 0 ? [0, 1, 2] : [0, 2, 1]).map((q) => [[cx, cy, cz + d * t], rim(k, d * t, 0.74), rim(k + 1, d * t, 0.74)][q]), gold); }
-      }
+      s.joint = PROP + n; s.warp = tilt([cx, cy, cz], [-0.35, 0.35 - n * 0.35, 0]);
+      s.drum([cx, cy, cz - 0.0135], [cx, cy, cz + 0.0135], 0.104, 0.004, [0.72, 0.32, 0.0], { gloss: 0.5 });
+      s.cord(Array.from({ length: 14 }, (_, i) => [cx + Math.cos(i / 14 * tau) * 0.103, cy + Math.sin(i / 14 * tau) * 0.103, cz]), 0.02, [0.42, 0.14, 0.0], { closed: true, steps: 3, sides: 10, gloss: 0.5 });
       s.warp = null;
     });
   }
@@ -193,11 +219,16 @@ window.LakePeople = window.THREE && ((world, { layout }) => {
   // A shopping bag. Its handles meet in the fist at `grip`; the bag itself hangs `across` and `forward` of it.
   function bag(s, joint, grip, across, forward, w, h, d, colour, label) {
     s.joint = joint;
-    const x = grip[0] + across, z = grip[2] + forward, top = grip[1] - 0.15, foot = top - h, a = w / 2, b = d / 2, n = 0.86;
-    s.hexa([[x - a * n, foot, z + b * n], [x + a * n, foot, z + b * n], [x + a * n, foot, z - b * n], [x - a * n, foot, z - b * n], [x - a, top, z + b], [x + a, top, z + b], [x + a, top, z - b], [x - a, top, z - b]], colour, shade(colour, 0.6));
-    s.quad([x - a * 0.5, foot + h * 0.3, z + b + 0.004], [x + a * 0.5, foot + h * 0.3, z + b + 0.004], [x + a * 0.5, foot + h * 0.68, z + b + 0.004], [x - a * 0.5, foot + h * 0.68, z + b + 0.004], label);
-    s.clump(x, top, z, a * 0.62, 0.045, b * 0.62, rgb('#FFF6EA'), even);
-    for (const f of [-1, 1]) for (const k of [-1, 1]) s.beam([x + k * a * 0.55, top, z + f * b * 0.85], [grip[0] + k * 0.022, grip[1] + 0.005, grip[2] + f * 0.012], 0.015, 0.015, shade(colour, 0.7), [0, 0, 1]);
+    const x = grip[0] + across, z = grip[2] + forward, top = grip[1] - 0.15, a = w / 2, b = d / 2, mid = top - h / 2;
+    const taper = (f) => { const g = (p, q, r) => { const k = 0.93 + 0.14 * (q - mid) / h; return f(x + (p - x) / k, q, z + (r - z) / k) * 0.86; }; g.box = f.box.map(([p, q, r], i) => [p + (i ? 0.02 : -0.02), q, r + (i ? 0.01 : -0.01)]); return g; };
+    const sides = within(0.01, slab([x, mid + 0.03, z], [a, h / 2 + 0.03, b], 0.024), (p, q) => q - top);
+    s.add(taper(carve(0.008, sides, slab([x, top + 0.03, z], [a - 0.019, 0.06, b - 0.019], 0.014))), colour, { cell: 0.0165 });
+    s.add(slab([x, top - h * 0.51, z + b * 0.935], [a * 0.5, h * 0.19, 0.011], 0.0095), label, { cell: 0.017 });
+    s.add(blend(0.025, egg(x - a * 0.34, top - 0.008, z, a * 0.42, 0.045, b * 0.62), egg(x + a * 0.32, top - 0.004, z + b * 0.1, a * 0.44, 0.05, b * 0.6), egg(x, top + 0.008, z - b * 0.1, a * 0.4, 0.045, b * 0.55)), rgb('#FFF6EA'), { gloss: 0 }); // tissue paper
+    for (const f of [-1, 1]) {
+      const y = grip[1], strap = [[x - a * 0.5, top - 0.02, z + f * b * 0.8], [x - a * 0.46, top + 0.045, z + f * b * 0.66]], other = strap.map(([p, q, r]) => [2 * x - p, q, r]).reverse(), g = grip[2] + f * 0.006;
+      s.cord([...strap, [grip[0] - 0.034, y - 0.016, g], [grip[0], y - 0.002, g], [grip[0] + 0.034, y - 0.016, g], ...other], 0.0085, shade(colour, 0.7), { sides: 7, steps: 4 });
+    }
   }
 
   /* ------------------------------------------------------------------ Poses */
@@ -209,14 +240,14 @@ window.LakePeople = window.THREE && ((world, { layout }) => {
     vr: {
       mood: 'laugh', headset: true, nod: -0.2, gaze: [0.36, 0.16, 0],
       left: { S: [0.2, 0.9, 0], E: [0.345, 0.72, 0.09], H: [0.25, 0.83, 0.29] }, right: { S: [-0.2, 0.9, 0], E: [-0.36, 0.76, 0.09], H: [-0.32, 0.95, 0.27] },
-      hold(s) { controller(s, LEFT_FORE, fist(this.left), 1); controller(s, RIGHT_FORE, fist(this.right), -1); },
+      hold(s) { for (const [arm, joint, side] of [[this.left, LEFT_FORE, 1], [this.right, RIGHT_FORE, -1]]) { const at = palm(arm, [-0.16 * side, 1, 0], [-side, 0, 0]); controller(s, joint, at); grasp(s, at); } },
       loop: (f) => ({ left: [0.045 * cos(f), -0.05 * sin(f + 1.1), -0.075 * sin(f)], right: [-0.05 * cos(f), 0.06 * sin(f + 1.1), 0.075 * sin(f)], turn: 0.13 * sin(f - 0.5) }),
-      wave: [[-0.8, 0.42, 0.36], [-0.2, 1, 0.2], 0.42],
+      wave: [[-0.85, 0.3, 0.42], [-0.42, 1, 0.3], 0.3], // a little further out, so the controller clears her hair
     },
     wallet: {
       mood: 'smile', nod: -0.12, gaze: [0.13, 0.07, 1],
-      left: { S: [0.2, 0.9, 0], E: [0.33, 0.71, 0.08], H: [0.24, 0.79, 0.29] }, right: { S: [-0.2, 0.9, 0], E: [-0.31, 0.7, -0.02], H: [-0.29, 0.49, 0.05] }, open: true,
-      hold: wallet,
+      left: { S: [0.2, 0.9, 0], E: [0.33, 0.71, 0.08], H: [0.24, 0.79, 0.29] }, right: { S: [-0.2, 0.9, 0], E: [-0.31, 0.7, -0.02], H: [-0.29, 0.49, 0.05] },
+      hold(s) { wallet(s, this.left); s.joint = RIGHT_FORE; open(s, palm(this.right, [1, 0, 0], [0, 0, -1])); }, thumb: [1, 0, 0.15],
       loop: (f) => { const lift = (1 - cos(f)) / 2; return { left: [0, 0.09 * lift, 0.012 * lift], right: [0, 0, 0.012 * sin(f)], turn: 0.03 * sin(f) }; },
       wave: [[-0.8, 0.42, 0.36], [-0.2, 1, 0.2], 0.42],
     },
@@ -227,20 +258,19 @@ window.LakePeople = window.THREE && ((world, { layout }) => {
         bag(s, PROP, fist(this.left), -0.035, 0.085, 0.27, 0.25, 0.13, rgb('#2F9C95'), rgb('#F6E9DC'));
         bag(s, PROP + 1, fist(this.left), 0.085, -0.07, 0.21, 0.2, 0.11, rgb('#F2A71F'), rgb('#FFF6EA'));
         bag(s, PROP + 2, fist(this.right), -0.03, 0.02, 0.24, 0.24, 0.13, rgb('#FBF0E2'), rgb('#D9557B'));
+        for (const [arm, joint, side] of [[this.left, LEFT_FORE, 1], [this.right, RIGHT_FORE, -1]]) { s.joint = joint; grasp(s, palm(arm, [-side, 0, 0], [0, 0, -1])); }
       },
       loop: (f) => ({ left: [0.02 * sin(f), 0.012 * (1 - cos(2 * f)), 0.085 * sin(f)], right: [0.02 * sin(f), 0.012 * (1 - cos(2 * f)), -0.085 * sin(f)], turn: -0.03 * sin(f) }),
       wave: [[-0.7, 0.35, 0.55], [-0.35, 1, 0.3], 0.16], // slower and smaller, with a bag in that hand
     },
   };
 
-  const body = new Body();
+  const body = new Clay(phone ? 1.3 : 1), jobs = []; // see `build`
   const people = world.isles.map((isle, n) => {
     const place = PLACES[isle.id], pose = POSES[place.pose];
     const [x, y, z] = isle.deck(...place.at), yaw = isle.home.yaw + (Math.PI / 4 - isle.home.yaw) * place.turn;
-    body.place(x, y, z, yaw, SIZE); body.base = n * JOINTS;
-    body.warp = null; legs(body); torso(body);
-    arm(body, pose.left, LEFT, LEFT_FORE, true); arm(body, pose.right, RIGHT, RIGHT_FORE, !pose.open); pose.hold(body);
-    body.warp = tilt(NECK, [pose.nod, 0, 0]); head(body, pose.mood, pose.headset);
+    const part = (make, lean = null) => jobs.push(() => { body.place(x, y, z, yaw, SIZE); body.base = n * JOINTS; body.warp = lean; make(body); });
+    part(legs); part((s) => hoodie(s, pose)); part((s) => pose.hold(s)); part((s) => head(s, pose.mood, pose.headset), tilt(NECK, [pose.nod, 0, 0]));
 
     const root = new THREE.Matrix4().compose(V([x, y, z]), new THREE.Quaternion().setFromAxisAngle(V([0, 1, 0]), yaw), V([SIZE, SIZE, SIZE]));
     const limb = ({ S, E, H }, joint) => {
@@ -257,17 +287,20 @@ window.LakePeople = window.THREE && ((world, { layout }) => {
 
   // Light thrown back up by the deck, so her face and clothes keep their colours when the lamps are behind her.
   const fill = { value: new THREE.Color() }, DAY = new THREE.Color(0.14, 0.11, 0.09), DUSK = new THREE.Color(0.66, 0.46, 0.36);
-  const matte = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
+  const sky = { value: new THREE.Color() }, SUNRISE = new THREE.Color(0.95, 0.93, 0.9), SUNSET = new THREE.Color(0.8, 0.5, 0.36); // what shiny things reflect
+  const matte = new THREE.MeshLambertMaterial({ vertexColors: true });
   matte.onBeforeCompile = (s) => {
-    s.uniforms.joints = { value: joints }; s.uniforms.fill = fill;
-    s.fragmentShader = 'uniform vec3 fill;\n' + s.fragmentShader.replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += diffuseColor.rgb * fill;');
-    s.vertexShader = `attribute float joint; uniform mat4 joints[${joints.length}];\n` + s.vertexShader
-      .replace('#include <beginnormal_vertex>', 'mat4 J = joints[int(joint + .5)]; vec3 objectNormal = normalize(mat3(J) * normal);')
-      .replace('#include <begin_vertex>', 'vec3 transformed = (J * vec4(position, 1.)).xyz;');
+    Object.assign(s.uniforms, { joints: { value: joints }, fill, sky });
+    s.fragmentShader = 'uniform vec3 fill, sky; varying float vGloss;\n' + s.fragmentShader.replace('#include <emissivemap_fragment>', `
+      vec3 away = reflect(vec3(0., 0., -1.), normal); away.y = mix(away.y, 1., smoothstep(.55, .75, normal.y)); // straight up is sky too
+      float rim = .1 + .9 * pow(1. - clamp(normal.z, 0., 1.), 3.), lamp = pow(max(dot(away, normalize(vec3(-.42, .72, .55))), 0.), mix(5., 26., vGloss));
+      float glass = smoothstep(.93, 1., vGloss) * pow(smoothstep(-.35, 1.05, away.y - .3 * away.x), 1.6) * .42; // the sky in the visor
+      totalEmissiveRadiance += diffuseColor.rgb * fill + sky * vGloss * (rim * smoothstep(-.3, .9, away.y) * .55 + lamp * .32 + glass);`);
+    s.vertexShader = `attribute vec4 joint; uniform mat4 joints[${joints.length}]; varying float vGloss;\n` + s.vertexShader
+      .replace('#include <beginnormal_vertex>', 'vGloss = joint.w; mat4 J = joints[int(joint.x + .5)] * (1. - joint.z) + joints[int(joint.y + .5)] * joint.z; vec3 objectNormal = normalize(mat3(J) * normal);')
+      .replace('#include <begin_vertex>', 'vec3 transformed = (J * vec4(position, 1.)).xyz;')
+      .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\n#ifdef USE_SHADOWMAP\nworldPosition.xyz += objectNormal * .035;\n#endif'); // no speckles from her own shadow
   };
-  const mesh = body.mesh(matte);
-  mesh.geometry.setAttribute('joint', new THREE.Float32BufferAttribute(body.which, 1));
-  mesh.castShadow = mesh.receiveShadow = true; mesh.frustumCulled = false; // her shadow is drawn once, at rest
 
   // A soft dark patch where she touches the deck or the ground
   const patch = { p: [], c: [] };
@@ -281,12 +314,21 @@ window.LakePeople = window.THREE && ((world, { layout }) => {
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(patch.p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(patch.c, 4));
   const feet = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false }));
-  const group = new THREE.Group(); group.add(mesh, feet);
+  const group = new THREE.Group(); group.add(feet);
+
+  // Shaping the clay takes a moment, so it happens in small steps once the lake is on screen.
+  async function build() {
+    let since = performance.now();
+    for (const job of jobs.splice(0)) { job(); if (performance.now() - since > 40) { await new Promise((next) => setTimeout(next)); since = performance.now(); } }
+    const mesh = body.mesh(matte);
+    mesh.castShadow = mesh.receiveShadow = true; mesh.frustumCulled = false; // her shadow is drawn once, at rest
+    group.add(mesh);
+  }
 
   /* ----------------------------------------------------------------- Moving */
 
   const q = new THREE.Quaternion(), e = new THREE.Euler(), a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), d = new THREE.Vector3();
-  const ORIGIN = new THREE.Vector3(), NECK_AT = V(NECK);
+  const ORIGIN = new THREE.Vector3(), EYE_CENTRE = new THREE.Vector3(0, CENTRE, 0), NECK_AT = V(NECK), q2 = new THREE.Quaternion(), q3 = new THREE.Quaternion();
   // A joint that turns about `from` and ends up at `to`.
   function pivot(out, parent, turn, from, to = from) {
     c.copy(from).applyQuaternion(turn).negate().add(to);
@@ -307,6 +349,18 @@ window.LakePeople = window.THREE && ((world, { layout }) => {
     if (w) { upper.lerp(wave[0], w).normalize(); fore.lerp(wave[1], w).normalize(); }
     elbow.copy(S).addScaledVector(upper, m);
     arm.fist.copy(elbow).addScaledVector(fore, n * 1.08);
+  }
+
+  // The forearm follows the upper arm, bends to its own direction `to`, and rolls about itself by `roll`.
+  function turnFore(out, arm, upper, to, roll) {
+    out.setFromUnitVectors(d.copy(arm.rest[1]).applyQuaternion(upper), to).multiply(upper);
+    return roll ? out.premultiply(q.setFromAxisAngle(to, roll)) : out;
+  }
+  for (const p of people) { // how far the waving forearm rolls: an open palm faces the viewer, a closed hand keeps what it holds upright
+    const arm = p.right, [up, fore] = p.raised, thumb = p.pose.thumb, side = V(thumb || [0, 1, 0]);
+    if (!thumb) side.addScaledVector(arm.rest[1], -side.dot(arm.rest[1])).applyQuaternion(q.setFromUnitVectors(arm.rest[1], fore));
+    const now = V(thumb ? [1, 0, 0] : [0, 1, 0]); now.addScaledVector(arm.rest[1], -now.dot(arm.rest[1])).applyQuaternion(turnFore(q3, arm, q2.setFromUnitVectors(arm.rest[0], up), fore, 0));
+    side.addScaledVector(fore, -side.dot(fore)); arm.roll = Math.atan2(c.crossVectors(now, side).dot(fore), now.dot(side)); p.left.roll = 0;
   }
 
   // Looking towards the cursor. Eyes lead, the head follows, and both ease in and out like a soft spring.
@@ -331,13 +385,14 @@ window.LakePeople = window.THREE && ((world, { layout }) => {
     const trunk = pivot(J(TORSO), null, spin(0, 0.02 * live * sin(f), 0), ORIGIN, a.set(0, 0.004 * live * sin(f), 0)); // the body only breathes
     const front = p.facing * Math.max(0.85 * on, 0.7 * w); // turned from her own way towards the viewer
     pivot(J(HEAD), trunk, spin(-up - 0.05 * w, now.turn * live * (1 - 0.7 * on) + front + side, 0.02 * live * sin(f + 1) + 0.07 * w), NECK_AT);
-    J(EYES).makeTranslation(0.0175 * eyeX, 0.0145 * eyeY, 0).premultiply(J(HEAD));
+    pivot(J(EYES), J(HEAD), spin(-0.066 * eyeY, 0.082 * eyeX, 0), EYE_CENTRE); // sliding along the curve of her face
 
     p.flag.copy(p.raised[1]); p.flag.x += kind.wave[2] * sin(p.beat) * live;
     for (const [arm, step, wave] of [[p.left, now.left, 0], [p.right, now.right, w]]) {
       reach(arm, arm.step.set(...step).multiplyScalar(live).add(arm.H), [p.raised[0], p.flag], wave);
-      pivot(J(arm.joint), trunk, q.setFromUnitVectors(arm.rest[0], arm.upper), arm.S);
-      pivot(J(arm.joint + 1), trunk, q.setFromUnitVectors(arm.rest[1], arm.fore), arm.E, arm.elbow);
+      q2.setFromUnitVectors(arm.rest[0], arm.upper); turnFore(q3, arm, q2, arm.fore, arm.roll * wave);
+      pivot(J(arm.joint), trunk, q2, arm.S); pivot(J(arm.joint + 1), trunk, q3, arm.E, arm.elbow);
+      pivot(J(ELBOW + (arm === p.left ? 0 : 1)), trunk, q.slerpQuaternions(q2, q3, 0.5), arm.E, arm.elbow); // halfway, so the sleeve bends without a pinch
     }
     if (kind === POSES.shop) { // the bags hang from her fists and swing a little behind them
       for (const [i, arm, late, more] of [[0, p.left, 0.8, 1], [1, p.left, 1.2, 1.25], [2, p.right, 0.9, -1]])
@@ -362,8 +417,8 @@ window.LakePeople = window.THREE && ((world, { layout }) => {
   update(0, 0, false);
 
   return {
-    group, people, update, joints, LOOP,
-    setNight(n) { fill.value.lerpColors(DAY, DUSK, n); },
+    group, people, build, update, joints, LOOP,
+    setNight(n) { fill.value.lerpColors(DAY, DUSK, n); sky.value.lerpColors(SUNRISE, SUNSET, n); },
     // She waves for about two seconds, after `wait` seconds.
     wave(id, wait = 0) { const p = find(id); if (!wait || p.wavesFor <= 0) { p.wavesFor = 2; p.wait = wait; } },
     rest(id) { find(id).wavesFor = 0; },

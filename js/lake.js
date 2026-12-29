@@ -440,9 +440,9 @@
     resume = () => { resize(); wake(); };
     draw(performance.now());
     root.classList.add('ready');
-    // She, the fish, dolphins and fireflies join as soon as the graphics card has their shaders ready.
-    const extras = new THREE.Group(); extras.add(life.group, crew.group);
-    renderer.compileAsync(extras, camera, scene).then(() => { scene.add(extras); renderer.shadowMap.needsUpdate = true; wake(); });
+    // The fish, dolphins and fireflies join as soon as the graphics card has their shaders ready, and then she does.
+    const join = (group) => renderer.compileAsync(group, camera, scene).then(() => { scene.add(group); renderer.shadowMap.needsUpdate = true; wake(); });
+    join(life.group).then(crew.build).then(() => join(crew.group));
     window.lake = { // handy in the console
       view, info: renderer.info, world, spot, layout, life, crew, water, hour(n) { setHour(n); wake(); },
       skip(seconds) { for (let t = 0; t < seconds; t += 1 / 30) { clock += 1 / 30; water.uniforms.time.value = clock; life.update(1 / 30, clock, hour, view.k * renderer.getPixelRatio()); crew.update(1 / 30, clock, false); } wake(); },

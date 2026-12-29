@@ -11,6 +11,7 @@ Vanshika's portfolio: a 3D lake with a cottage for each kind of project. Plain H
 - `js/lake-models.js`: builds the islands, cottages, bridges, trees and picture frames. Colours are at the top; island places and cottage directions are in `PLACES` and `COTTAGES`; how many of each tree is in `GROVE`
 - `js/lake-water.js`: the water, sky, sun, moon and ripples
 - `js/lake-life.js`: fish, dolphins, fireflies and lamp glow. Their loops are in `LOOPS`
+- `js/lake-clay.js`: rounds and joins simple shapes into one smooth skin, like modelling clay. The characters are made with it
 - `js/lake-people.js`: the character on each deck. Her colours are in `LOOK`, her places in `PLACES`, and what she holds, how her arms move and how far she may turn towards the cursor in `POSES`. `LOOP` is the length of each arm loop in seconds
 - `js/lake.js`: light, camera, dragging, zooming and visiting a cottage
 - `js/kenney-models.js`: the CC0 models, packed so the page also opens straight from disk
