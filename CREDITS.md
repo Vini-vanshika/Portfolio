@@ -13,9 +13,13 @@ From **Nature Kit 2.1 by Kenney** ([kenney.nl/assets/nature-kit](https://kenney.
 
 kenney.nl was not reachable while building this, so the files came from an npm repackaging of the kit, `@nice2dev/assets-3d-games` 1.1.0, which quotes Kenney's CC0 licence.
 
-Made for this project in `js/lake-models.js`: the cottages, islands, bridges, lanterns, deck chairs and water.
+Made for this project: the cottages, islands, bridges, birches, maples, willows, lanterns, deck chairs, easels, fish, dolphins, water and sky.
 
 ## Code and type
 
 - [Three.js](https://threejs.org) r188, MIT (`js/vendor/three.LICENSE.txt`)
-- Gilda Display, SIL Open Font License (`assets/fonts/OFL.txt`)
+- Fredoka and Nunito, SIL Open Font License (`assets/fonts/OFL-Fredoka.txt`, `assets/fonts/OFL-Nunito.txt`)
+
+## Paintings
+
+The files in `assets/painting-*.jpeg` were added by the site's owner. `painting-3.jpeg` is signed "Samuel Earp".

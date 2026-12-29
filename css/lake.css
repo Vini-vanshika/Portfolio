@@ -1,26 +1,80 @@
 /* Opening screen. <html class="lake"> means the 3D scene is on; without it the
-   page is the plain project list. */
+   page is the plain project list. The colours for each time of day are in style.css. */
 
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
 main { display: contents; }
 
+/* ---------------------------------------------------------------- Header */
+
 .top {
   position: relative;
   z-index: 3;
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0 32px;
-  padding: max(14px, env(safe-area-inset-top)) clamp(20px, 3.5vw, 56px) 0;
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: start;
+  gap: 0 clamp(20px, 2.6vw, 40px);
+  padding: max(16px, env(safe-area-inset-top)) clamp(20px, 3.2vw, 52px) 0;
 }
-.top h1 { font-size: clamp(1.375rem, 1.1rem + .9vw, 1.875rem); }
-.menu { display: flex; gap: clamp(20px, 3vw, 44px); }
-.menu a { display: grid; place-items: center; min-height: 48px; }
+/* A little clear sky behind the words, so no star or treetop runs through them */
+.lake .name { position: relative; justify-self: start; }
+.lake .name::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -40px -70px -34px -60px;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--sky) 85%, transparent), color-mix(in srgb, var(--sky) 70%, transparent) 55%, color-mix(in srgb, var(--sky) 0%, transparent));
+}
+.name h1 {
+  font-size: clamp(2.5rem, 1.1rem + 4.1vw, 5.25rem);
+  letter-spacing: .012em;
+  text-transform: uppercase;
+}
+.name p {
+  margin: .1em 0 0 .12em;
+  font-size: clamp(1.0625rem, .8rem + .75vw, 1.5rem);
+  font-weight: 700;
+  line-height: 1.3;
+}
+.menu { display: flex; gap: clamp(18px, 2.2vw, 34px); font-size: 1.125rem; }
+.menu a { display: grid; place-items: center; min-height: 48px; white-space: nowrap; }
 
-@media (max-width: 640px) {
-  .top { flex-direction: column-reverse; align-items: stretch; padding-inline: 20px; }
-  .menu { justify-content: space-between; border-bottom: 1px solid rgb(31 61 51 / .3); }
-  .top h1 { padding-top: 12px; }
+.mode { display: none; position: relative; margin: 2px 0 0; padding: 3px; border: 0; border-radius: 99px; background: rgb(255 255 255 / .42); }
+[data-mode] .mode { display: flex; } /* needs JavaScript */
+[data-mode="sunset"] .mode { background: rgb(255 255 255 / .14); }
+.mode legend, .mode input { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; appearance: none; }
+.mode label {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 0 15px 0 11px;
+  border-radius: 99px;
+  font-size: 1rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color .4s ease, color .4s ease;
+}
+.mode label::before { content: ""; position: absolute; inset: -5px 0; } /* 48px tall to the finger */
+.mode svg { width: 20px; height: 20px; flex: none; }
+.mode label:has(:checked) { background: var(--ink); color: var(--paper); }
+.mode label:has(:focus-visible) { outline: 2.5px solid var(--ink); outline-offset: 3px; }
+
+/* Stacked header: phones, and tablets held upright. lake.js uses the same rule. */
+@media (max-width: 640px), (max-width: 860px) and (orientation: portrait) {
+  .top { grid-template-columns: 1fr auto; gap: 0 12px; padding-inline: 20px; }
+  .name { min-width: 0; }
+  .name h1 { font-size: clamp(1.75rem, 10.6vw, 4.25rem); }
+  .name p { font-size: clamp(.875rem, 4.4vw, 1.5rem); white-space: nowrap; }
+  .menu { grid-column: 1 / -1; justify-content: space-between; margin-top: 2px; }
+  .mode { border-radius: 18px; }
+  .mode label { flex-direction: column; justify-content: center; gap: 1px; width: clamp(54px, 15.5vw, 72px); min-height: 48px; padding: 0; border-radius: 15px; font-size: .8125rem; line-height: 1.1; }
+  .mode label::before { inset: 0; }
+}
+@media (max-height: 479px) and (min-width: 641px) { /* phones on their side */
+  .top { padding-top: 8px; }
+  .name h1 { font-size: 2.125rem; }
+  .name p { font-size: 1rem; }
 }
 
 /* ------------------------------------------------------------------ Lake */
@@ -28,17 +82,12 @@ main { display: contents; }
 .stage { display: none; }
 .lake body { overflow: hidden; }
 .lake .top { position: fixed; inset: 0 0 auto; pointer-events: none; }
-.lake .top a { pointer-events: auto; }
+.lake .top :is(a, .mode) { pointer-events: auto; }
 .lake .projects { display: none; }
 
-.lake .stage {
-  display: block;
-  position: fixed;
-  inset: 0;
-  overflow: hidden;
-  background: linear-gradient(200deg, #E3CCA9, #90A297 55%, #587672);
-}
+.lake .stage { display: block; position: fixed; inset: 0; overflow: hidden; background: linear-gradient(var(--sky), var(--mid) 24%, var(--sky) 60%); }
 .stage canvas {
+  position: relative;
   display: block;
   width: 100%; height: 100%;
   cursor: grab;
@@ -49,60 +98,59 @@ main { display: contents; }
 .stage canvas, .tags button { touch-action: none; }
 .stage.dragging, .stage.dragging * { cursor: grabbing !important; }
 
-/* Evening haze behind the menu, so the green text always reads */
+/* The paintings sit under the canvas. Each cottage has a clear opening where its
+   painting stands, so they stay sharp and also load when the page is opened from disk. */
+.paintings { position: absolute; inset: 0; visibility: hidden; }
+.ready .paintings { visibility: visible; }
+.paintings div { position: absolute; left: 0; top: 0; width: 240px; transform-origin: 0 0; overflow: hidden; background: #E9DFCF; }
+
+/* Sky behind the name and menu: unseen over the real sky, but it keeps the words
+   readable when trees and roofs pass behind them. */
+.stage::before, .stage::after { content: ""; position: absolute; pointer-events: none; }
 .stage::before {
-  content: "";
-  position: absolute;
   z-index: 1;
   inset: 0 0 auto;
-  height: 132px;
-  background: linear-gradient(rgb(237 226 205 / .96), rgb(237 226 205 / .82) 46%, rgb(237 226 205 / 0));
-  pointer-events: none;
+  height: 190px;
+  background: linear-gradient(color-mix(in srgb, var(--sky) 94%, transparent), color-mix(in srgb, var(--sky) 80%, transparent) 42%, color-mix(in srgb, var(--sky) 0%, transparent));
+  opacity: .35;
+  transition: opacity .6s ease;
 }
-@media (max-width: 640px) { .stage::before { height: 172px; } }
-
-/* Dusk at the near edge, for the cream text there */
-.stage::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 0;
-  height: 110px;
-  background: linear-gradient(rgb(22 44 37 / 0), rgb(22 44 37 / .5) 55%, rgb(22 44 37 / .66));
-  pointer-events: none;
+.near .stage::before { opacity: 1; }
+@media (max-width: 640px), (max-width: 860px) and (orientation: portrait) {
+  .stage::before { height: 210px; background: linear-gradient(color-mix(in srgb, var(--sky) 95%, transparent), color-mix(in srgb, var(--sky) 88%, transparent) 62%, transparent); }
 }
+@media (max-height: 479px) { .stage::before { height: 110px; } }
+.stage::after { inset: auto 0 0; height: 104px; background: linear-gradient(color-mix(in srgb, var(--mist) 0%, transparent), color-mix(in srgb, var(--mist) 70%, transparent) 52%, color-mix(in srgb, var(--mist) 90%, transparent)); }
 
-/* Name tags: a small card on a thin line that touches the roof */
+/* Name tags on a thin line above each roof */
 .tags { opacity: 0; transition: opacity .5s ease .3s; }
 .ready .tags { opacity: 1; }
-.tags button {
-  position: absolute;
-  z-index: 1;
-  left: 0; top: 0;
-  width: 0; height: 0;
-}
+.tags button { --line-up: clamp(40px, 5.2vw, 78px); position: absolute; z-index: 1; left: 0; top: 0; width: 0; height: 0; }
 .tags button::before { /* the line */
   content: "";
   position: absolute;
-  left: -.5px; bottom: 0;
-  width: 1px; height: 46px;
-  background: var(--cream);
+  left: -1px; bottom: 0;
+  width: 2px; height: var(--line-up);
+  background: var(--thread);
 }
 .tags span {
   position: absolute;
-  left: 0; bottom: 46px;
+  left: 0; bottom: var(--line-up);
   transform: translateX(-50%);
-  padding: .3em .8em .4em;
-  background: var(--cream);
+  padding: .32em .95em .36em;
+  border-radius: 99px;
+  background: var(--paper);
   font-size: clamp(1rem, .9rem + .4vw, 1.25rem);
-  line-height: 1.2;
+  font-weight: 500;
+  line-height: 1.25;
   white-space: nowrap;
-  box-shadow: 0 2px 10px rgb(31 61 51 / .18);
+  box-shadow: 0 3px 14px rgb(var(--shadow) / .24);
   transition: background-color .25s, color .25s;
 }
 .tags span::after { content: ""; position: absolute; inset: -8px -6px -40px; } /* bigger target than it looks */
-.tags button:hover span, .tags button:focus-visible span { background: var(--green); color: var(--cream); }
+.tags button:hover span, .tags button:focus-visible span { background: var(--ink); color: var(--paper); }
 .tags button:focus-visible { outline: none; }
-.tags button:focus-visible span { outline: 2px solid var(--green); outline-offset: 3px; box-shadow: 0 0 0 3px var(--cream); }
+.tags button:focus-visible span { outline: 2.5px solid var(--ink); outline-offset: 3px; box-shadow: 0 0 0 3px var(--paper); }
 .visiting .tags { opacity: 0; visibility: hidden; transition: opacity .3s, visibility 0s .3s; }
 
 .visit {
@@ -113,56 +161,61 @@ main { display: contents; }
   display: grid;
   justify-items: center;
   min-width: min(330px, 100vw - 40px);
-  padding: 20px 28px 10px;
-  background: var(--cream);
-  box-shadow: 0 10px 40px rgb(31 61 51 / .28);
+  padding: 18px 24px 8px;
+  border-radius: 24px;
+  background: var(--paper);
+  box-shadow: 0 12px 44px rgb(var(--shadow) / .38);
   animation: rise .6s .45s cubic-bezier(.2, .7, .2, 1) both;
 }
 .visit[hidden] { display: none; }
-@media (max-height: 479px) and (min-width: 601px) { /* phones on their side: beside the cottage */
+@media (max-height: 479px) and (min-width: 641px) { /* phones on their side: beside the cottage */
   .visit { left: auto; right: max(24px, env(safe-area-inset-right)); bottom: 50%; min-width: 270px; transform: translateY(58%); animation: none; }
 }
-.visit h2 { margin: 0 0 14px; font-weight: 400; font-size: 1.875rem; line-height: 1.1; }
+.visit h2 { margin: 0 0 12px; font-weight: 600; font-size: 1.875rem; line-height: 1.1; }
 .enter {
   display: grid;
   place-items: center;
   width: 100%; min-height: 50px;
-  background: var(--green);
-  color: var(--cream);
+  border-radius: 99px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 1.125rem;
+  font-weight: 500;
   transition: background-color .25s;
 }
-.enter:hover { background: #2E5647; }
-.enter:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
-.leave { min-height: 46px; padding: 0 8px; font-size: 1rem; }
-.leave:hover, .foot button:hover, .projects button:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .25em; }
-.leave:focus-visible { outline-offset: -4px; }
+.enter:hover { background: var(--press); }
+.enter:focus-visible { outline: 2.5px solid var(--ink); outline-offset: 3px; border-radius: 99px; }
+.leave { min-height: 46px; padding: 0 12px; font-size: 1rem; font-weight: 500; }
+.leave:hover, .foot button:hover, .projects button:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .25em; }
+.leave:focus-visible { outline-offset: -4px; border-radius: 99px; }
 
 .foot {
   position: absolute;
   z-index: 1;
-  inset: auto clamp(20px, 3.5vw, 56px) max(8px, env(safe-area-inset-bottom));
+  inset: auto clamp(20px, 3.2vw, 52px) max(8px, env(safe-area-inset-bottom));
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 20px;
-  color: var(--cream);
   font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.35;
   pointer-events: none;
 }
 .foot p { margin: 0; }
-.foot button { min-height: 44px; white-space: nowrap; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .25em; pointer-events: auto; }
+.foot button { min-height: 44px; white-space: nowrap; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: .25em; pointer-events: auto; }
 .visiting .foot { visibility: hidden; }
 
 /* ----------------------------------------------------- Plain project list */
 
-.projects { padding: clamp(2.5rem, 12vh, 7rem) clamp(20px, 3.5vw, 56px) 3rem; }
+.projects { padding: clamp(2.5rem, 10vh, 6rem) clamp(20px, 3.2vw, 52px) 3rem; }
 .projects p { margin: 0 0 1.5rem; max-width: 26em; font-size: 1.25rem; }
 .projects p span { white-space: nowrap; }
-.projects ul { margin: 0; padding: 0; list-style: none; border-top: 1px solid rgb(31 61 51 / .35); }
-.projects li { border-bottom: 1px solid rgb(31 61 51 / .35); }
-.projects li a { display: block; padding: .28em 0 .36em; font-size: clamp(2.25rem, 7vw, 4.5rem); line-height: 1.15; letter-spacing: -.015em; transition: padding-left .35s ease; }
+.projects ul { margin: 0; padding: 0; list-style: none; border-top: 2px solid color-mix(in srgb, currentColor 30%, transparent); }
+.projects li { border-bottom: 2px solid color-mix(in srgb, currentColor 30%, transparent); }
+.projects li a { display: block; padding: .34em 0 .38em; font-size: clamp(2.25rem, 7vw, 4.25rem); font-weight: 600; line-height: 1.15; transition: padding-left .35s ease; }
 .projects li a:hover { padding-left: .3em; }
-.projects button { display: none; min-height: 48px; margin-top: 1.5rem; }
+.projects button { display: none; min-height: 48px; margin-top: 1.5rem; font-weight: 600; }
 .can-lake .projects button { display: block; }
 
 @keyframes rise { from { opacity: 0; transform: translate(-50%, 18px); } }

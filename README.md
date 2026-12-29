@@ -1,16 +1,24 @@
 # Portfolio
 
-Opening screen for a product design portfolio, prototype with a 3D lake. Plain HTML, CSS and JavaScript, with no build step: open `index.html`.
+Vanshika's portfolio: a 3D lake with a cottage for each kind of project. Plain HTML, CSS and JavaScript, with no build step: open `index.html`.
 
 - `index.html`: the menu, the 3D stage, and the plain project list shown when 3D can't run
 - `pages/`: one placeholder page per cottage and menu link
-- `css/style.css`: type, colours and the placeholder pages
+- `css/style.css`: fonts, the colours for sunrise and sunset, and the inner pages
 - `css/lake.css`: the opening screen
-- `js/lake-models.js`: builds the islands, cottages, bridges and planting. Colours are at the top; island places and cottage directions are in `PLACES` and `COTTAGES`
-- `js/lake.js`: light, water, camera, dragging, zooming and visiting a cottage
+- `js/mode.js`: the Sunrise and Sunset switch, remembered between visits
+- `js/paintings.js`: which painting hangs in which cottage, with its description
+- `js/lake-models.js`: builds the islands, cottages, bridges, trees and easels. Colours are at the top; island places and cottage directions are in `PLACES` and `COTTAGES`; how many of each tree is in `GROVE`
+- `js/lake-water.js`: the water, sky, sun, moon and ripples
+- `js/lake-life.js`: fish, dolphins, fireflies and lamp glow. Their loops are in `LOOPS`
+- `js/lake.js`: light, camera, dragging, zooming and visiting a cottage
 - `js/kenney-models.js`: the CC0 models, packed so the page also opens straight from disk
 - `js/vendor/three.custom.min.js`: Three.js r188, only the parts used here
 - `CREDITS.md`: models, licences and sources
+
+## Changing the paintings
+
+Put `painting-1.png` (Gaming), `painting-2.png` (Fintech) and `painting-3.png` (E-commerce) in `assets/paintings/`. Until then the earlier uploads, `assets/painting-1.jpeg` to `painting-3.jpeg`, are shown. If both are missing, a simple placeholder is.
 
 ## Updating Three.js
 

@@ -24,8 +24,11 @@ window.LakeModels = window.THREE && (() => {
   const ROOF = rgb('#2C4A3F'), ROOF_SEAM = rgb('#3A5C4F');
   const WOOD = rgb('#B8935F'), WOOD_DARK = rgb('#74603F'), DECK = rgb('#A88C62');
   const FRAME = rgb('#26302B'), STONE = rgb('#9C9D92'), SLAB = rgb('#BDB9A8');
-  const GRASS = rgb('#8B9468'), GRASS_DEEP = rgb('#6C7D57'), EARTH = rgb('#AB9C74'), BANK = rgb('#98917A');
-  const PINES = ['#4F6B50', '#456350', '#5C7355', '#517060'].map(rgb), BARK = rgb('#665640');
+  const GRASS = rgb('#8C9C60'), GRASS_DEEP = rgb('#68824F'), EARTH = rgb('#B3A077'), BANK = rgb('#A79B7F');
+  const PINES = ['#4F6B50', '#456350', '#64794F', '#4C7064', '#3E5E58'].map(rgb), BARK = rgb('#665640');
+  const BIRCHES = ['#A9B03C', '#CFA835', '#B9A93A'].map(rgb), BIRCH_BARK = rgb('#E4DFD2'), BIRCH_MARK = rgb('#4A443C');
+  const MAPLES = ['#B9512E', '#CC7A30', '#A23F35', '#C2652F'].map(rgb), MAPLE_BARK = rgb('#6A5342');
+  const WILLOWS = ['#6E9148', '#7F9C4C'].map(rgb), WILLOW_BARK = rgb('#75674F');
   const REED = rgb('#A79C62');
 
   /* --------------------------------------------------------- Triangle soup */
@@ -58,6 +61,18 @@ window.LakeModels = window.THREE && (() => {
       const top = cross(side, d), k = (q, i, j) => q.map((v, n) => v + side[n] * i * w / 2 + top[n] * j * h / 2);
       this.hexa([k(a, -1, -1), k(a, 1, -1), k(b, 1, -1), k(b, -1, -1), k(a, -1, 1), k(a, 1, 1), k(b, 1, 1), k(b, -1, 1)], c);
     }
+    // A tapered round-ish limb from a to b.
+    limb(a, b, ra, rb, c, sides = 5) {
+      const d = norm(sub(b, a)), u = norm(cross(d, Math.abs(d[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0])), v = cross(d, u);
+      const ring = (p, r, i) => { const t = i / sides * Math.PI * 2, m = Math.cos(t) * r, n = Math.sin(t) * r; return p.map((q, k) => q + u[k] * m + v[k] * n); };
+      for (let i = 0; i < sides; i++) this.quad(ring(a, ra, i), ring(a, ra, i + 1), ring(b, rb, i + 1), ring(b, rb, i), c);
+    }
+    // A rounded clump of leaves: an uneven 80-sided ball, darker underneath.
+    clump(x, y, z, rx, ry, rz, c, rnd) {
+      const p = BALL.points.map((q) => { const k = 0.86 + rnd() * 0.26; return [x + q[0] * rx * k, y + q[1] * ry * k, z + q[2] * rz * k]; });
+      const tone = BALL.points.map((q) => shade(c, 0.78 + 0.3 * (q[1] * 0.5 + 0.5)));
+      for (const [i, j, k] of BALL.faces) this.tri(p[i], p[j], p[k], tone[i], tone[j], tone[k]);
+    }
     // Kenney shape. `paint(part, height 0..1)` returns the colour.
     kit(name, paint) {
       const { parts, top } = kit(name);
@@ -76,6 +91,14 @@ window.LakeModels = window.THREE && (() => {
   const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
   const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
   const norm = (a) => { const l = Math.hypot(...a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
+
+  const BALL = (() => { // an icosahedron with every side split in four
+    const g = (1 + Math.sqrt(5)) / 2, points = [[-1, g, 0], [1, g, 0], [-1, -g, 0], [1, -g, 0], [0, -1, g], [0, 1, g], [0, -1, -g], [0, 1, -g], [g, 0, -1], [g, 0, 1], [-g, 0, -1], [-g, 0, 1]].map(norm), halves = {};
+    const half = (a, b) => halves[a < b ? `${a},${b}` : `${b},${a}`] ??= points.push(norm(points[a].map((v, i) => v + points[b][i]))) - 1;
+    const faces = [[0, 11, 5], [0, 5, 1], [0, 1, 7], [0, 7, 10], [0, 10, 11], [1, 5, 9], [5, 11, 4], [11, 10, 2], [10, 7, 6], [7, 1, 8], [3, 9, 4], [3, 4, 2], [3, 2, 6], [3, 6, 8], [3, 8, 9], [4, 9, 5], [2, 4, 11], [6, 2, 10], [8, 6, 7], [9, 8, 1]]
+      .flatMap(([a, b, c]) => { const x = half(a, b), y = half(b, c), z = half(c, a); return [[a, x, z], [b, y, x], [c, z, y], [x, y, z]]; });
+    return { points, faces };
+  })();
 
   const kits = {};
   const kit = (name) => kits[name] ??= (() => {
@@ -177,10 +200,10 @@ window.LakeModels = window.THREE && (() => {
     return curve([[ax, az], ...mid, [dx, dz]], 0.2);
   }
   function stones(soup, isle, rnd) {
-    for (const line of isle.paths) for (let i = 1; i < line.length - 1; i += 2.7) {
-      const [x, z] = line[Math.floor(i)], side = (Math.round(i / 2.7) % 2 ? 1 : -1) * (0.07 + rnd() * 0.07);
+    for (const line of isle.paths) for (let i = 1; i < line.length - 1; i += 2.35) {
+      const [x, z] = line[Math.floor(i)], side = (Math.round(i / 2.35) % 2 ? 1 : -1) * (0.06 + rnd() * 0.06);
       const next = line[Math.min(line.length - 1, Math.floor(i) + 1)], yaw = Math.atan2(next[0] - x, next[1] - z);
-      const px = x + Math.cos(yaw) * side, pz = z - Math.sin(yaw) * side, c = shade(SLAB, 0.9 + rnd() * 0.14), s = 1.3 + rnd() * 0.2;
+      const px = x + Math.cos(yaw) * side, pz = z - Math.sin(yaw) * side, c = shade(SLAB, 0.9 + rnd() * 0.14), s = 1.45 + rnd() * 0.2;
       soup.place(px, heightAt(isle, px, pz) + 0.015, pz, yaw + (rnd() - 0.5) * 0.35, s * 1.25, 0.9, s * 0.95);
       soup.kit(['slabA', 'slabB', 'slabC'][Math.floor(rnd() * 3)], () => c);
     }
@@ -190,8 +213,8 @@ window.LakeModels = window.THREE && (() => {
 
   // A cottage is one outline, [x, y] from left foot to right foot, pulled along its length.
   const OUTLINE = {
-    aframe: { points: [[-2.0, 0], [-1, 1.93], [0, 3.86], [1, 1.93], [2.0, 0]], bars: [-0.72, 0, 0.72], beamAt: 1.42 },
-    arch: { points: [[-1.8, 0], ...Array.from({ length: 15 }, (_, i) => { const a = Math.PI * (1 - i / 14); return [Math.cos(a) * 1.8, 0.62 + Math.sin(a) * 2.18]; }), [1.8, 0]], bars: [-1.0, -0.34, 0.34, 1.0], beamAt: 1.5 },
+    aframe: { points: [[-2.0, 0], [-1, 1.93], [0, 3.86], [1, 1.93], [2.0, 0]], bars: [-1.24, 1.24], beamAt: 2.5 },
+    arch: { points: [[-1.8, 0], ...Array.from({ length: 15 }, (_, i) => { const a = Math.PI * (1 - i / 14); return [Math.cos(a) * 1.8, 0.62 + Math.sin(a) * 2.18]; }), [1.8, 0]], bars: [-1.12, 1.12], beamAt: 2.22 },
   };
   const LENGTH = 4.7, PORCH = 0.85;
 
@@ -204,6 +227,7 @@ window.LakeModels = window.THREE && (() => {
   const widthAt = (pts, y) => { for (let i = 1; i < pts.length; i++) if (pts[i][1] >= y) return Math.abs(lerp(pts[i - 1][0], pts[i][0], (y - pts[i - 1][1]) / (pts[i][1] - pts[i - 1][1]))); return 0; };
   const roofAt = (pts, x) => { for (let i = 1; i < pts.length; i++) if (pts[i][0] >= x && pts[i][0] > pts[i - 1][0]) return lerp(pts[i - 1][1], pts[i][1], (x - pts[i - 1][0]) / (pts[i][0] - pts[i - 1][0])); return 0; };
 
+  const dirOf = (yaw) => [Math.sin(yaw), Math.cos(yaw)];
   function cottage(solid, glow, isle, rnd) {
     const { points: inner, bars, beamAt } = OUTLINE[isle.home.shape], { x, y, z, yaw } = isle.home;
     const front = LENGTH / 2, back = -LENGTH / 2, glass = front - PORCH, floor = 0.24, lift = (p, zz) => [p[0], p[1] + floor, zz];
@@ -239,9 +263,12 @@ window.LakeModels = window.THREE && (() => {
     const w = inner[n - 1][0];
     glow.quad([-w, floor + 0.01, glass], [w, floor + 0.01, glass], [w, floor + 0.01, deep], [-w, floor + 0.01, deep], [0.36, 0.16, 0.05], [0.36, 0.16, 0.05], [0.56, 0.27, 0.085], [0.56, 0.27, 0.085]);
     const inside = (x0, y0, z0, x1, y1, z1, c) => glow.box(x0, floor + y0, glass - z1, x1, floor + y1, glass - z0, c, shade(c, 1.7));
-    inside(-1.0, 0, 0.75, 0.2, 0.3, 1.3, [0.42, 0.28, 0.15]); inside(-1.0, 0.3, 1.16, 0.2, 0.62, 1.34, [0.46, 0.31, 0.17]); // sofa
-    inside(0.6, 0, 0.85, 0.96, 0.4, 1.2, [0.2, 0.1, 0.04]); inside(0.68, 0.4, 0.93, 0.88, 0.72, 1.12, [1, 0.84, 0.5]);  // lamp
-    inside(-0.02, 1.95, 0.95, 0.02, 2.6, 0.99, [0.2, 0.1, 0.04]); inside(-0.13, 1.72, 0.84, 0.13, 1.95, 1.1, [1, 0.84, 0.5]); // pendant
+    inside(-1.62, 0, 0.5, -1.0, 0.3, 1.5, [0.42, 0.28, 0.15]);                                                              // bench
+    inside(1.12, 0, 0.55, 1.44, 0.4, 0.87, [0.2, 0.1, 0.04]); inside(1.19, 0.4, 0.62, 1.37, 0.7, 0.8, [1, 0.84, 0.5]);  // lamp
+    // The painting stands on an easel behind the glass, turned to face the lake view.
+    const behind = 0.5, stand = [Math.tan(yaw - Math.PI / 4) * (behind + PORCH), glass - behind];
+    isle.easel = { x: x + stand[0] * Math.cos(yaw) + stand[1] * Math.sin(yaw), y: y + floor, z: z - stand[0] * Math.sin(yaw) + stand[1] * Math.cos(yaw), yaw: Math.PI / 4 };
+    isle.pane = [x + dirOf(yaw)[0] * (glass + 0.3), y + 1.6, z + dirOf(yaw)[1] * (glass + 0.3)];
 
     // Glazing bars
     const bar = 0.085;
@@ -295,29 +322,81 @@ window.LakeModels = window.THREE && (() => {
 
   /* -------------------------------------------------------------- Planting */
 
-  function planTrees(isle, rnd, count) {
+  // Each island gets a mixed grove. The widest trees choose their place first.
+  const GROVE = [['willow', 2], ['maple', 4], ['birch', 6], ['pine', 13]];
+  const ROOM = { willow: 1.3, maple: 1.12, birch: 0.66, pine: 0.62 };   // how far the leaves spread
+  const SIZE = { willow: [0.82, 0.3], maple: [0.72, 0.42], birch: [0.72, 0.5], pine: [0.62, 0.72] }; // smallest, and how much bigger it may get
+
+  function planTrees(isle, rnd) {
     const trees = [], c = isle.home;
-    for (let tries = 0; tries < 1400 && trees.length < count; tries++) {
-      const a = rnd() * Math.PI * 2, d = Math.sqrt(rnd()) * 0.88, r = shoreAt(isle, a) * d;
+    for (const [kind, count] of GROVE) for (let tries = 0, n = 0; tries < 900 && n < count; tries++) {
+      const a = rnd() * Math.PI * 2, d = kind === 'willow' ? 0.66 + rnd() * 0.16 : Math.sqrt(rnd()) * 0.88, r = shoreAt(isle, a) * d;
       const x = isle.x + Math.cos(a) * r, z = isle.z + Math.sin(a) * r;
-      const right = (x - c.x - (z - c.z)) * R2, toward = (x - c.x + z - c.z) * R2;
-      if (Math.hypot(x - c.x, z - c.z) < 3.0 || pathDistance(isle, x, z) < 1.0) continue;
-      if (toward > -0.8 && Math.abs(right) < 3.3) continue;             // never in front of a cottage
-      const low = toward > 0.4;                                        // keep the near bank open
-      if (low && rnd() < 0.62) continue;
-      if (trees.some((t) => Math.hypot(t.x - x, t.z - z) < (low ? 1.5 : 1.02))) continue;
-      const tall = low ? 0.55 + rnd() * 0.3 : 0.82 + rnd() * 0.5;
-      trees.push({ x, z, tall, kind: tall > 1.05 && rnd() < 0.4 ? 'pineTall' : ['pineA', 'pineB', 'pineC', 'pineD'][Math.floor(rnd() * 4)] });
+      const right = (x - c.x - (z - c.z)) * R2, toward = (x - c.x + z - c.z) * R2, low = toward > 0.4;
+      const size = low ? SIZE[kind][0] * (kind === 'pine' ? 0.8 + rnd() * 0.45 : 0.8 + rnd() * 0.25) : SIZE[kind][0] + rnd() * SIZE[kind][1];
+      const room = ROOM[kind] * size;
+      if (kind === 'willow' && toward < -2.5) continue;                      // willows lean over open water, where they show
+      if (Math.hypot(x - c.x, z - c.z) < 2.5 + room || pathDistance(isle, x, z) < 0.45 + room * 0.8) continue;
+      if (toward > -0.8 && Math.abs(right) < 2.75 + room) continue;            // never in front of a cottage
+      if (low && kind !== 'willow' && rnd() < 0.6) continue;                  // keep the near bank open
+      if (trees.some((t) => Math.hypot(t.x - x, t.z - z) < (t.room + room) * (low ? 1 : 0.72))) continue;
+      trees.push({ x, z, size, room, kind }); n++;
     }
     return trees;
   }
+
+  const one = (list, rnd) => list[Math.floor(rnd() * list.length)];
+  const TREES = {
+    pine(soup, t, rnd) {
+      const leaf = shade(one(PINES, rnd), 0.9 + rnd() * 0.24), kind = t.size > 1.05 && rnd() < 0.4 ? 'pineTall' : one(['pineA', 'pineB', 'pineC', 'pineD'], rnd);
+      const h = 4.1 * t.size / kit(kind).top, w = 3.1 * Math.sqrt(t.size) * (kind === 'pineTall' ? 1.1 : 1);
+      soup.place(t.x, t.y, t.z, rnd() * 6.28, w, h, w);
+      soup.kit(kind, (part, v) => part === 'wood' ? BARK : shade(leaf, 0.72 + 0.5 * v)); // darker towards the ground
+    },
+    birch(soup, t, rnd) { // slim white stem with dark bands, light airy leaves
+      const leaf = one(BIRCHES, rnd), lean = (rnd() - 0.5) * 0.7, stem = (v) => [lean * v * v, 3.5 * v, 0], r = (v) => 0.1 * (1 - v * 0.75);
+      soup.place(t.x, t.y, t.z, rnd() * 6.28, t.size);
+      for (let v = 0; v < 0.9;) {
+        const n = Math.min(0.92, v + 0.07 + rnd() * 0.08);
+        soup.limb(stem(v), stem(n), r(v), r(n), BIRCH_BARK);
+        soup.limb(stem(n), stem(n + 0.013), r(n) * 1.03, r(n) * 1.03, BIRCH_MARK);
+        v = n + 0.013;
+      }
+      for (let i = 0, a = rnd() * 6; i < 10; i++, a += 2.4) {
+        const v = 0.42 + i * 0.062, [x, y] = stem(v), out = 0.34 * Math.sin((1.08 - v) * 2.6), k = 0.27 + 0.12 * Math.sin((1.1 - v) * 3.4);
+        soup.clump(x + Math.cos(a) * out, y + 0.12, Math.sin(a) * out, k, k * 1.25, k, shade(leaf, 0.9 + rnd() * 0.22), rnd);
+      }
+    },
+    maple(soup, t, rnd) { // stout trunk that forks into a broad, warm crown
+      const leaf = one(MAPLES, rnd), fork = [0.05, 1.05, 0], turn = rnd() * 6;
+      soup.place(t.x, t.y, t.z, rnd() * 6.28, t.size);
+      soup.limb([0, 0, 0], fork, 0.19, 0.13, MAPLE_BARK, 6);
+      for (let i = 0; i < 11; i++) { // seven around, four on top
+        const high = i > 6, a = turn + i * (high ? 1.571 : 0.898) + (rnd() - 0.5) * 0.35, out = high ? 0.4 : 0.78, y = (high ? 2.3 : 1.66) + rnd() * 0.32, k = 0.4 + rnd() * 0.13, x = Math.cos(a) * out, z = Math.sin(a) * out;
+        if (!high && i % 2 === 0) soup.limb(fork, [x * 0.8, y, z * 0.8], 0.085, 0.04, MAPLE_BARK);
+        soup.clump(x, y, z, k, k * 0.86, k, shade(leaf, 0.86 + rnd() * 0.24), rnd);
+      }
+      soup.clump(0, 1.98, 0, 0.74, 0.7, 0.74, shade(leaf, 0.92), rnd);
+    },
+    willow(soup, t, rnd) { // low dome with long leaves hanging to the ground
+      const leaf = one(WILLOWS, rnd);
+      soup.place(t.x, t.y, t.z, rnd() * 6.28, t.size);
+      soup.limb([0, 0, 0], [0.1, 0.9, 0], 0.23, 0.16, WILLOW_BARK, 6); soup.limb([0.1, 0.9, 0], [0, 1.9, 0], 0.16, 0.1, WILLOW_BARK, 6);
+      soup.clump(0, 2.16, 0, 1.02, 0.56, 1.02, shade(leaf, 1.05), rnd);
+      soup.clump(0.24, 2.5, 0.12, 0.62, 0.42, 0.62, shade(leaf, 1.14), rnd);
+      for (let i = 0; i < 30; i++) {
+        const outer = i % 3, a = i / 30 * 6.283 + rnd() * 0.12, c = Math.cos(a), s = Math.sin(a), tone = shade(leaf, 0.76 + rnd() * 0.32);
+        const r0 = outer ? 0.9 : 0.62, r1 = r0 + 0.26 + rnd() * 0.08, r2 = r1 + 0.02, foot = 0.14 + rnd() * (outer ? 0.75 : 0.3);
+        const ring = (r, y, w, d) => [[r * c + s * w, y, r * s - c * w], [(r + d) * c, y, (r + d) * s], [r * c - s * w, y, r * s + c * w]];
+        const [A, B, C] = [ring(r0, 2.3, 0.15, 0.08), ring(r1, 1.62, 0.17, 0.09), ring(r2, foot, 0.035, 0.03)];
+        for (const [p, q, hi, lo] of [[A, B, 1.08, 0.98], [B, C, 0.98, 0.7]]) for (let k = 0; k < 3; k++) {
+          const m = (k + 1) % 3; soup.quad(q[m], q[k], p[k], p[m], shade(tone, lo), shade(tone, lo), shade(tone, hi), shade(tone, hi));
+        }
+      }
+    },
+  };
   function plant(soup, isle, rnd) {
-    for (const t of isle.trees) {
-      const leaf = shade(PINES[Math.floor(rnd() * PINES.length)], 0.92 + rnd() * 0.2), y = heightAt(isle, t.x, t.z) - 0.06;
-      const h = 4.1 * t.tall / kit(t.kind).top, w = 3.1 * Math.sqrt(t.tall) * (t.kind === 'pineTall' ? 1.1 : 1);
-      soup.place(t.x, y, t.z, rnd() * 6.28, w, h, w);
-      soup.kit(t.kind, (part, v) => part === 'wood' ? BARK : shade(leaf, 0.72 + 0.5 * v)); // darker towards the ground
-    }
+    for (const t of isle.trees) { t.y = heightAt(isle, t.x, t.z) - 0.06; TREES[t.kind](soup, t, rnd); }
     // Boulders sit in small groups along the waterline
     for (let g = 0; g < 9; g++) {
       const a0 = (g + rnd() * 0.7) / 9 * Math.PI * 2;
@@ -343,6 +422,7 @@ window.LakeModels = window.THREE && (() => {
       if (Math.hypot(px - isle.home.x, pz - isle.home.z) < 4.4) continue;
       solid.place(px, y, pz); solid.box(-0.055, -0.1, -0.055, 0.055, 0.5, 0.055, FRAME); solid.box(-0.075, 0.68, -0.075, 0.075, 0.72, 0.075, FRAME);
       glow.place(px, y, pz); glow.box(-0.05, 0.5, -0.05, 0.05, 0.68, 0.05, [1, 0.66, 0.26]);
+      isle.lamps.push([px, y + 0.6, pz]);
     }
   }
 
@@ -362,7 +442,7 @@ window.LakeModels = window.THREE && (() => {
     const solid = new Soup(), lights = new Soup(), isles = [];
     for (const [id, spec] of Object.entries(COTTAGES)) {
       const [x, z] = ground(...PLACES[layout][id]), a = spec.facing * Math.PI / 180, dir = [Math.cos(a), Math.sin(a)];
-      const isle = { id, x, z, r: spec.r, w: spec.w, landing: new Map(), paths: [], dark: [], rnd: random(spec.seed), glow: new Soup() };
+      const isle = { id, x, z, r: spec.r, w: spec.w, landing: new Map(), paths: [], dark: [], lamps: [], rnd: random(spec.seed), glow: new Soup() };
       const hx = x - dir[0] * 0.95, hz = z - dir[1] * 0.95, out = LENGTH / 2 + 2.25;
       isle.home = { shape: spec.shape, x: hx, z: hz, y: heightAt(isle, hx, hz) + 0.14, yaw: Math.PI / 2 - a, dir, door: [hx + dir[0] * out, hz + dir[1] * out] };
       isle.top = isle.home.y + OUTLINE[spec.shape].points.reduce((m, p) => Math.max(m, p[1]), 0) + 0.45;
@@ -375,18 +455,36 @@ window.LakeModels = window.THREE && (() => {
     }
     for (const isle of isles) {
       const { rnd, home } = isle;
-      isle.trees = planTrees(isle, rnd, 24);
-      isle.dark = [...isle.trees.map((t) => [t.x, t.z, 0.85 * Math.sqrt(t.tall)]), ...[-1.4, 0, 1.4].map((k) => [home.x + home.dir[0] * k, home.z + home.dir[1] * k, 2.3])];
+      isle.trees = planTrees(isle, rnd);
+      isle.dark = [...isle.trees.map((t) => [t.x, t.z, 0.5 + t.room * 0.5]), ...[-1.4, 0, 1.4].map((k) => [home.x + home.dir[0] * k, home.z + home.dir[1] * k, 2.3])];
       island(solid, isle, rnd); stones(solid, isle, rnd); cottage(solid, isle.glow, isle, rnd); plant(solid, isle, rnd); lanterns(solid, lights, isle);
     }
     for (const [a, b] of links) bridge(solid, a, b, random(5));
+    const bridges = links.map(([a, b]) => [a.landing.get(b), b.landing.get(a)]);
 
     // A canoe tied up by the first island
     const g = isles[0], [cr, ca] = [3.4, -6.5], [ox, oz] = ground(cr, ca);
     solid.place(g.x + ox, -0.07, g.z + oz, 0.35, 2.5).kit('canoe', (part) => part === 'wood' ? WOOD : shade(WOOD_DARK, 0.9));
 
-    return { solid, lights, isles, shoreDistance: (x, z) => shoreDistance(isles, x, z), triangles: solid.p.length / 9 };
+    return { solid, lights, isles, bridges, shoreDistance: (x, z) => shoreDistance(isles, x, z), triangles: solid.p.length / 9 };
   }
 
-  return { build, smooth, random };
+  // The frame and easel for one painting, `ratio` wide for every 1 tall. The painting itself is the
+  // clear opening: `corners` says where its top left, top right and bottom left are.
+  function easel(isle, ratio) {
+    const { x, y, z, yaw } = isle.easel, soup = new Soup(), h = Math.sqrt(0.92 / ratio), w = h * ratio, low = 0.4, tilt = 0.2;
+    const at = (u, v, out = 0) => [u, low + v - out * tilt, -v * tilt + out]; // on the leaning canvas
+    const wood = [0.155, 0.072, 0.03], dark = [0.20, 0.10, 0.045], edge = 0.075, W = w / 2;
+    soup.place(x, y, z, yaw);
+    for (const [a, b] of [[at(-W - edge, -edge / 2, 0.03), at(W + edge, -edge / 2, 0.03)], [at(-W - edge, h + edge / 2, 0.03), at(W + edge, h + edge / 2, 0.03)], [at(-W - edge / 2, 0, 0.03), at(-W - edge / 2, h, 0.03)], [at(W + edge / 2, 0, 0.03), at(W + edge / 2, h, 0.03)]]) soup.beam(a, b, edge, 0.06, wood, [0, 0, 1]);
+    for (const s of [-1, 1]) soup.beam([s * W * 1.0, 0, 0.02], at(s * W * 0.25, h + 0.2, -0.13), 0.05, 0.04, dark, [0, 0, 1]);
+    soup.beam([0, 0, -0.7], at(0, h * 0.9, -0.13), 0.06, 0.05, dark, [1, 0, 0]);
+    soup.beam(at(-W * 0.95, -edge - 0.03, 0.08), at(W * 0.95, -edge - 0.03, 0.08), 0.09, 0.05, dark, [0, 0, 1]);
+    const world = ([a, b, c]) => { const m = Math.cos(yaw), n = Math.sin(yaw); return [x + a * m + c * n, y + b, z - a * n + c * m]; };
+    const opening = new Soup(), o = 0.02; opening.place(x, y, z, yaw);
+    opening.quad(at(-W, 0, o), at(W, 0, o), at(W, h, o), at(-W, h, o), [0, 0, 0]);
+    return { frame: soup, opening, corners: [at(-W, h, o), at(W, h, o), at(-W, 0, o)].map(world) };
+  }
+
+  return { build, easel, smooth, random, Soup, rgb, shade, mix };
 })();
