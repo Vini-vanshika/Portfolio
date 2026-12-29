@@ -17,7 +17,7 @@
     const visit = document.querySelector('.visit'), title = visit.querySelector('h2'), enter = visit.querySelector('.enter'), leave = visit.querySelector('.leave');
     const calm = matchMedia('(prefers-reduced-motion: reduce)');
     const coarse = matchMedia('(pointer: coarse)').matches;
-    const { build, easel, smooth } = LakeModels;
+    const { build, frame: hangFrame, smooth } = LakeModels;
     const stacked = matchMedia('(max-width: 640px), (max-width: 860px) and (orientation: portrait)'); // same rule as in lake.css
     const header = document.querySelector('.top');
 
@@ -62,7 +62,7 @@
       sun.intensity = now.strength * smooth(0, 0.5, Math.abs(n - 0.5));
       air.color.lerpColors(...AIR.sky, n); air.groundColor.lerpColors(...AIR.ground, n);
       air.intensity = AIR.strength[0] + (AIR.strength[1] - AIR.strength[0]) * n;
-      water.setNight(n);
+      water.setNight(n); crew.setNight(n);
       lights.material.color.setScalar(0.85 + 0.4 * n);
       for (const isle of world.isles) glow(isle);
     }
@@ -119,7 +119,7 @@
     }
     function frameIsle(isle) {
       const { x, y, z, dir } = isle.home, small = width < 700, beside = height < 480 && width > 640; // same rule as in lake.css
-      const top = beside ? 54 : stacked.matches ? header.offsetHeight + 4 : 84, panel = beside ? 12 : 200;
+      const top = beside ? 54 : stacked.matches ? header.offsetHeight + 4 : 84, panel = beside ? 48 : width < 700 ? 200 : 222;
       const k = Math.min(width / (small ? 7.6 : 13), (height - top - panel) / 7.2); // fits between menu and panel
       return { u: across(x + dir[0] * 0.8, z + dir[1] * 0.8) + (beside ? 150 / k : 0), v: along(x, z) + (y * COS + 1.55 - (panel - top) / 2 / k) / SIN, k };
     }
@@ -154,6 +154,7 @@
 
     const water = LakeWater(world, { layout, coarse, sunFrom: SUN.from });
     const life = LakeLife(world, { layout, coarse, ripple: water.ripple });
+    const crew = LakePeople(world, { layout }); // the character on each deck
     scene.add(water.mesh);
 
     const mirrors = {};
@@ -168,13 +169,13 @@
       eye.position.set(x + back.x * 110, -back.y * 110, z + back.z * 110); // the camera, seen in the mirror
       eye.lookAt(x, 0, z);
       eye.updateMatrixWorld();
-      water.mesh.visible = life.group.visible = false;
+      water.mesh.visible = life.group.visible = crew.group.visible = false;
       setHour(night ? 1 : 0);
       renderer.clippingPlanes = [new THREE.Plane(new THREE.Vector3(0, 1, 0), 0.02)];
       renderer.setRenderTarget(mirror); renderer.setClearColor(0, 0); renderer.clear();
       renderer.render(scene, eye);
       renderer.setRenderTarget(null); renderer.clippingPlanes = [];
-      water.mesh.visible = life.group.visible = true;
+      water.mesh.visible = life.group.visible = crew.group.visible = true;
       setHour(now);
       const { uniforms } = water;
       uniforms[name].value = mirror.texture;
@@ -183,7 +184,7 @@
     }
 
     /* --------------------------------------------------------- Paintings
-       Each hangs under the canvas and shows through a clear opening in its easel.
+       Each lies under the canvas and shows through a clear opening in its frame.
        The view never turns, so a flat CSS transform lines up with it exactly. */
 
     const rack = stage.querySelector('.paintings'), clear = new THREE.MeshBasicMaterial({ color: 0, opacity: 0, blending: THREE.NoBlending });
@@ -191,7 +192,7 @@
     for (const isle of world.isles) {
       const box = document.createElement('div');
       Paintings.hang(box, isle.id).then((ratio) => {
-        const { frame, opening, corners } = easel(isle, ratio);
+        const { frame, opening, corners } = hangFrame(isle, ratio);
         rack.append(box);
         scene.add(frame.mesh(isle.window.material), opening.mesh(clear));
         hung.push({ box, corners, w: 240, h: 240 / ratio });
@@ -251,6 +252,7 @@
       root.classList.add('visiting');
       glideTo(frameIsle(isle), instant);
       if (fromTag) enter.focus({ preventScroll: true });
+      if (!calm.matches) crew.wave(isle.id, instant ? 0.6 : 0.9); // hello, as the cottage comes closer
     }
     function release(goHome) {
       if (!chosen) return;
@@ -269,10 +271,22 @@
       return Math.abs(left - foot.left) < 2.9 * k + slack && top < foot.top + 1.9 * k + slack && top > foot.top - 4.3 * k - slack;
     });
 
+    const personAt = (left, top) => crew.people.find(({ at: [x, y, z], tall, wide }) => {
+      const foot = spot(x, y, z), k = view.k, slack = coarse ? 12 : 5;
+      return Math.abs(left - foot.left) < wide * k + slack && top < foot.top + 0.4 * k + slack && top > foot.top - tall * COS * k - slack;
+    })?.isle;
+    let lower;
+    function greet(isle) { // a tap on her
+      crew.wave(isle.id); wake();
+      clearTimeout(lower);
+      if (calm.matches) lower = setTimeout(() => { for (const i of world.isles) crew.rest(i.id); wake(); }, 2000); // no motion: a raised hand, then down
+    }
+
     /* ------------------------------------------------------- Drag and zoom */
 
     const touches = new Map();
-    let moved = 0, pinch = 0;
+    let moved = 0, pinch = 0, met = null, settled = false;
+    function meet(isle = null) { if (isle !== met) { met = isle; crew.hover(isle?.id); wake(); } }
     const at = (e) => { const r = canvas.getBoundingClientRect(); return { left: e.clientX - r.left, top: e.clientY - r.top }; };
     const takeOver = () => { glide = null; if (chosen) release(false); };
     function zoomAt(p, factor) {
@@ -282,7 +296,7 @@
       limit(view); wake();
     }
     // Listening on the stage means a drag may also start on a name tag.
-    const isleOf = (e, p) => { const tag = e.target.closest('[data-isle]'); return tag?.matches('button') ? world.isles.find((i) => i.id === tag.dataset.isle) : under(p.left, p.top); };
+    const isleOf = (e, p) => { const tag = e.target.closest('[data-isle]'); return tag?.matches('button') ? world.isles.find((i) => i.id === tag.dataset.isle) : personAt(p.left, p.top) || under(p.left, p.top); };
     // Ripples: every so often along the cursor's way across open water, and wherever a finger lands.
     const lakeAt = (p) => { const u = view.u + (p.left - width / 2) / view.k, v = view.v - (p.top - height / 2) / view.k / SIN; return v < water.horizon && { x: (u - v) * R2, z: (-u - v) * R2 }; };
     let wet = { x: 1e3, z: 0, when: 0 };
@@ -304,6 +318,7 @@
         if (e.pointerType !== 'mouse') return;
         const isle = (!e.target.closest('.visit, .foot button') && isleOf(e, p)) || null;
         if (isle !== lit) light(isle);
+        meet(e.target === canvas ? personAt(p.left, p.top) : null);
         canvas.style.cursor = isle ? 'pointer' : '';
         if (e.target === canvas) ripple(p, 0.55, Math.max(0.9, 34 / view.k));
         return;
@@ -313,7 +328,7 @@
       touches.set(e.pointerId, p);
       if (moved < 7) return; // still a tap
       if (!stage.hasPointerCapture(e.pointerId)) stage.setPointerCapture(e.pointerId); // also cancels the tag's click
-      takeOver();
+      takeOver(); meet();
       const share = 1 / touches.size;
       view.u -= dx * share / view.k; view.v += dy * share / view.k / SIN;
       if (touches.size === 2) {
@@ -327,13 +342,22 @@
     const lift = (e) => {
       if (!touches.delete(e.pointerId)) return;
       pinch = 0; stage.classList.remove('dragging');
-      if (e.type !== 'pointerup' || touches.size || moved >= 7 || e.target.closest('button')) return; // tags have their own click
-      const p = at(e), isle = under(p.left, p.top);
-      if (isle) choose(isle); else release(true);
+      if (e.type !== 'pointerup' || touches.size || moved >= 7) return;
+      const p = at(e), who = personAt(p.left, p.top), tag = e.target.closest('button');
+      if (tag) { // tags have their own click, but a phone also gives them taps that landed near them, on her
+        const r = tag.querySelector('span')?.getBoundingClientRect();
+        if (!who || !r || (e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom)) return;
+      }
+      settled = true;
+      const isle = who || under(p.left, p.top);
+      if (isle && isle !== chosen) choose(isle); else if (!isle) release(true);
+      if (who) greet(who);
     };
     stage.addEventListener('pointerup', lift);
+    // A tap dealt with above ends there. Otherwise it would go on to press whatever part of the panel has just opened under the finger.
+    stage.addEventListener('touchend', (e) => { if (settled && e.cancelable) e.preventDefault(); settled = false; }, { passive: false });
     stage.addEventListener('pointercancel', lift);
-    stage.addEventListener('pointerleave', () => { if (!touches.size) light(null); });
+    stage.addEventListener('pointerleave', () => { if (!touches.size) { light(null); meet(); } });
     stage.addEventListener('wheel', (e) => {
       e.preventDefault(); takeOver();
       const px = e.deltaY * (e.deltaMode ? 30 : 1);
@@ -366,6 +390,7 @@
       }
       water.uniforms.time.value = clock;
       if (life.update(dt, clock, hour, view.k * renderer.getPixelRatio())) awake = Math.max(awake, 2); // a leap deserves every frame
+      if (crew.update(dt, clock, calm.matches)) awake = Math.max(awake, 2);
       const key = `${view.u},${view.v},${view.k},${width},${height}`;
       if (key !== drawnAt) { drawnAt = key; aimCamera(); placeTags(); placePaintings(); root.classList.toggle('near', view.k > home.k * 1.08 || view.v - home.v > 0.6 || Math.abs(view.u - home.u) > 3); }
       renderer.render(scene, camera);
@@ -400,11 +425,12 @@
     resume = () => { resize(); wake(); };
     draw(performance.now());
     root.classList.add('ready');
-    // Fish, dolphins and fireflies join as soon as the graphics card has their shaders ready.
-    renderer.compileAsync(life.group, camera, scene).then(() => { scene.add(life.group); wake(); });
+    // She, the fish, dolphins and fireflies join as soon as the graphics card has their shaders ready.
+    const extras = new THREE.Group(); extras.add(life.group, crew.group);
+    renderer.compileAsync(extras, camera, scene).then(() => { scene.add(extras); renderer.shadowMap.needsUpdate = true; wake(); });
     window.lake = { // handy in the console
-      view, info: renderer.info, world, spot, layout, life, water, hour(n) { setHour(n); wake(); },
-      skip(seconds) { for (let t = 0; t < seconds; t += 1 / 30) { clock += 1 / 30; water.uniforms.time.value = clock; life.update(1 / 30, clock, hour, view.k * renderer.getPixelRatio()); } wake(); },
+      view, info: renderer.info, world, spot, layout, life, crew, water, hour(n) { setHour(n); wake(); },
+      skip(seconds) { for (let t = 0; t < seconds; t += 1 / 30) { clock += 1 / 30; water.uniforms.time.value = clock; life.update(1 / 30, clock, hour, view.k * renderer.getPixelRatio()); crew.update(1 / 30, clock, false); } wake(); },
     };
   }
 })();

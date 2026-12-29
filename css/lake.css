@@ -99,7 +99,7 @@ main { display: contents; }
 .stage.dragging, .stage.dragging * { cursor: grabbing !important; }
 
 /* The paintings sit under the canvas. Each cottage has a clear opening where its
-   painting stands, so they stay sharp and also load when the page is opened from disk. */
+   painting hangs, so they stay sharp and also load when the page is opened from disk. */
 .paintings { position: absolute; inset: 0; visibility: hidden; }
 .ready .paintings { visibility: visible; }
 .paintings div { position: absolute; left: 0; top: 0; width: 240px; transform-origin: 0 0; overflow: hidden; background: #E9DFCF; }

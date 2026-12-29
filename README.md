@@ -8,9 +8,10 @@ Vanshika's portfolio: a 3D lake with a cottage for each kind of project. Plain H
 - `css/lake.css`: the opening screen
 - `js/mode.js`: the Sunrise and Sunset switch, remembered between visits
 - `js/paintings.js`: which painting hangs in which cottage, with its description
-- `js/lake-models.js`: builds the islands, cottages, bridges, trees and easels. Colours are at the top; island places and cottage directions are in `PLACES` and `COTTAGES`; how many of each tree is in `GROVE`
+- `js/lake-models.js`: builds the islands, cottages, bridges, trees and picture frames. Colours are at the top; island places and cottage directions are in `PLACES` and `COTTAGES`; how many of each tree is in `GROVE`
 - `js/lake-water.js`: the water, sky, sun, moon and ripples
 - `js/lake-life.js`: fish, dolphins, fireflies and lamp glow. Their loops are in `LOOPS`
+- `js/lake-people.js`: the character on each deck. Her colours are in `LOOK`, her places in `PLACES`, and what she holds in `POSES`
 - `js/lake.js`: light, camera, dragging, zooming and visiting a cottage
 - `js/kenney-models.js`: the CC0 models, packed so the page also opens straight from disk
 - `js/vendor/three.custom.min.js`: Three.js r188, only the parts used here

@@ -13,7 +13,7 @@ From **Nature Kit 2.1 by Kenney** ([kenney.nl/assets/nature-kit](https://kenney.
 
 kenney.nl was not reachable while building this, so the files came from an npm repackaging of the kit, `@nice2dev/assets-3d-games` 1.1.0, which quotes Kenney's CC0 licence.
 
-Made for this project: the cottages, islands, bridges, birches, maples, willows, lanterns, deck chairs, easels, fish, dolphins, water and sky.
+Made for this project: the cottages, islands, bridges, birches, maples, willows, lanterns, deck chairs, picture frames, the character, fish, dolphins, water and sky.
 
 ## Code and type
 

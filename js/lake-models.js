@@ -216,7 +216,7 @@ window.LakeModels = window.THREE && (() => {
     aframe: { points: [[-2.0, 0], [-1, 1.93], [0, 3.86], [1, 1.93], [2.0, 0]], bars: [-1.24, 1.24], beamAt: 2.5 },
     arch: { points: [[-1.8, 0], ...Array.from({ length: 15 }, (_, i) => { const a = Math.PI * (1 - i / 14); return [Math.cos(a) * 1.8, 0.62 + Math.sin(a) * 2.18]; }), [1.8, 0]], bars: [-1.12, 1.12], beamAt: 2.22 },
   };
-  const LENGTH = 4.7, PORCH = 0.85;
+  const LENGTH = 4.7, PORCH = 0.85, HANG = 0.62; // HANG: from the glass back to the wall with the painting
 
   const outset = (pts, d) => pts.map((p, i) => { // push the outline outwards by d
     const e = (a, b) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]); return [-(b[1] - a[1]) / l, (b[0] - a[0]) / l]; };
@@ -254,7 +254,7 @@ window.LakeModels = window.THREE && (() => {
     if (isle.home.shape === 'aframe') solid.beam([0, skin[2][1] + floor + 0.03, back - 0.03], [0, skin[2][1] + floor + 0.03, front + 0.05], 0.26, 0.09, ROOF_SEAM);
 
     // Lit room behind the glass. Values above 1 are meant: they read as light, not paint.
-    const deep = glass - 2.3, warm = (v, near) => { const k = 0.62 + 0.62 * Math.exp(-((v - 1.0) ** 2) / 1.6) * near; return [0.92 * k, 0.46 * k, 0.13 * k]; };
+    const deep = glass - HANG, warm = (v, near) => { const k = 0.62 + 0.62 * Math.exp(-((v - 1.0) ** 2) / 1.6) * near; return [0.92 * k, 0.46 * k, 0.13 * k]; };
     for (let i = 0; i < n - 1; i++) {
       const a = inner[i], b = inner[i + 1], ca = warm(a[1], 0.9), cb = warm(b[1], 0.9), da = warm(a[1], 0.6), db = warm(b[1], 0.6);
       glow.quad(lift(b, glass), lift(a, glass), lift(a, deep), lift(b, deep), cb, ca, da, db);
@@ -263,11 +263,12 @@ window.LakeModels = window.THREE && (() => {
     const w = inner[n - 1][0];
     glow.quad([-w, floor + 0.01, glass], [w, floor + 0.01, glass], [w, floor + 0.01, deep], [-w, floor + 0.01, deep], [0.36, 0.16, 0.05], [0.36, 0.16, 0.05], [0.56, 0.27, 0.085], [0.56, 0.27, 0.085]);
     const inside = (x0, y0, z0, x1, y1, z1, c) => glow.box(x0, floor + y0, glass - z1, x1, floor + y1, glass - z0, c, shade(c, 1.7));
-    inside(-1.62, 0, 0.5, -1.0, 0.3, 1.5, [0.42, 0.28, 0.15]);                                                              // bench
-    inside(1.12, 0, 0.55, 1.44, 0.4, 0.87, [0.2, 0.1, 0.04]); inside(1.19, 0.4, 0.62, 1.37, 0.7, 0.8, [1, 0.84, 0.5]);  // lamp
-    // The painting stands on an easel behind the glass, turned to face the lake view.
-    const behind = 0.5, stand = [Math.tan(yaw - Math.PI / 4) * (behind + PORCH), glass - behind];
-    isle.easel = { x: x + stand[0] * Math.cos(yaw) + stand[1] * Math.sin(yaw), y: y + floor, z: z - stand[0] * Math.sin(yaw) + stand[1] * Math.cos(yaw), yaw: Math.PI / 4 };
+    inside(-1.62, 0, 0.14, -0.9, 0.28, 0.6, [0.42, 0.28, 0.15]);                                                            // bench
+    inside(1.12, 0, 0.2, 1.44, 0.4, 0.52, [0.2, 0.1, 0.04]); inside(1.19, 0.4, 0.27, 1.37, 0.7, 0.45, [1, 0.84, 0.5]);  // lamp
+    // Where the painting hangs: on the wall, shifted so it shows in the middle of the window from this angle.
+    const local = (cx, cy, cz) => [x + cx * Math.cos(yaw) + cz * Math.sin(yaw), y + cy, z - cx * Math.sin(yaw) + cz * Math.cos(yaw)];
+    isle.wall = { at: local(Math.tan(yaw - Math.PI / 4) * (HANG + PORCH) * 0.86, floor + isle.home.hang, deep + 0.02), yaw };
+    isle.deck = (cx, cz) => local(cx, floor, cz); // a place on the deck; 0, 0 is the middle of the cottage
     isle.pane = [x + dirOf(yaw)[0] * (glass + 0.3), y + 1.6, z + dirOf(yaw)[1] * (glass + 0.3)];
 
     // Glazing bars
@@ -433,9 +434,9 @@ window.LakeModels = window.THREE && (() => {
     tall: { gaming: [-2.3, 16.6], fintech: [2.4, 0], ecommerce: [-2.3, -16.8] },
   };
   const COTTAGES = {
-    gaming: { shape: 'aframe', r: 6.1, w: [0.4, 2.1, 4.0], facing: 24, seed: 11 },
-    fintech: { shape: 'arch', r: 6.5, w: [2.6, 0.7, 1.3], facing: 34, seed: 23 },
-    ecommerce: { shape: 'aframe', r: 6.3, w: [4.4, 3.6, 0.2], facing: 12, seed: 37 },
+    gaming: { shape: 'aframe', r: 6.1, w: [0.4, 2.1, 4.0], facing: 24, hang: 1.2, seed: 11 },
+    fintech: { shape: 'arch', r: 6.5, w: [2.6, 0.7, 1.3], facing: 34, hang: 1.12, seed: 23 },
+    ecommerce: { shape: 'aframe', r: 6.3, w: [4.4, 3.6, 0.2], facing: 12, hang: 1.06, seed: 37 },
   };
 
   function build(layout) {
@@ -444,7 +445,7 @@ window.LakeModels = window.THREE && (() => {
       const [x, z] = ground(...PLACES[layout][id]), a = spec.facing * Math.PI / 180, dir = [Math.cos(a), Math.sin(a)];
       const isle = { id, x, z, r: spec.r, w: spec.w, landing: new Map(), paths: [], dark: [], lamps: [], rnd: random(spec.seed), glow: new Soup() };
       const hx = x - dir[0] * 0.95, hz = z - dir[1] * 0.95, out = LENGTH / 2 + 2.25;
-      isle.home = { shape: spec.shape, x: hx, z: hz, y: heightAt(isle, hx, hz) + 0.14, yaw: Math.PI / 2 - a, dir, door: [hx + dir[0] * out, hz + dir[1] * out] };
+      isle.home = { shape: spec.shape, hang: spec.hang, x: hx, z: hz, y: heightAt(isle, hx, hz) + 0.14, yaw: Math.PI / 2 - a, dir, door: [hx + dir[0] * out, hz + dir[1] * out] };
       isle.top = isle.home.y + OUTLINE[spec.shape].points.reduce((m, p) => Math.max(m, p[1]), 0) + 0.45;
       isles.push(isle);
     }
@@ -469,22 +470,21 @@ window.LakeModels = window.THREE && (() => {
     return { solid, lights, isles, bridges, shoreDistance: (x, z) => shoreDistance(isles, x, z), triangles: solid.p.length / 9 };
   }
 
-  // The frame and easel for one painting, `ratio` wide for every 1 tall. The painting itself is the
-  // clear opening: `corners` says where its top left, top right and bottom left are.
-  function easel(isle, ratio) {
-    const { x, y, z, yaw } = isle.easel, soup = new Soup(), h = Math.sqrt(0.92 / ratio), w = h * ratio, low = 0.4, tilt = 0.2;
-    const at = (u, v, out = 0) => [u, low + v - out * tilt, -v * tilt + out]; // on the leaning canvas
-    const wood = [0.155, 0.072, 0.03], dark = [0.20, 0.10, 0.045], edge = 0.075, W = w / 2;
-    soup.place(x, y, z, yaw);
-    for (const [a, b] of [[at(-W - edge, -edge / 2, 0.03), at(W + edge, -edge / 2, 0.03)], [at(-W - edge, h + edge / 2, 0.03), at(W + edge, h + edge / 2, 0.03)], [at(-W - edge / 2, 0, 0.03), at(-W - edge / 2, h, 0.03)], [at(W + edge / 2, 0, 0.03), at(W + edge / 2, h, 0.03)]]) soup.beam(a, b, edge, 0.06, wood, [0, 0, 1]);
-    for (const s of [-1, 1]) soup.beam([s * W * 1.0, 0, 0.02], at(s * W * 0.25, h + 0.2, -0.13), 0.05, 0.04, dark, [0, 0, 1]);
-    soup.beam([0, 0, -0.7], at(0, h * 0.9, -0.13), 0.06, 0.05, dark, [1, 0, 0]);
-    soup.beam(at(-W * 0.95, -edge - 0.03, 0.08), at(W * 0.95, -edge - 0.03, 0.08), 0.09, 0.05, dark, [0, 0, 1]);
-    const world = ([a, b, c]) => { const m = Math.cos(yaw), n = Math.sin(yaw); return [x + a * m + c * n, y + b, z - a * n + c * m]; };
-    const opening = new Soup(), o = 0.02; opening.place(x, y, z, yaw);
-    opening.quad(at(-W, 0, o), at(W, 0, o), at(W, h, o), at(-W, h, o), [0, 0, 0]);
-    return { frame: soup, opening, corners: [at(-W, h, o), at(W, h, o), at(-W, 0, o)].map(world) };
+  // A small frame on the wall for one painting, `ratio` wide for every 1 tall. The painting itself is the
+  // clear `opening`; its corners (top left, top right, bottom left) say where the picture goes on screen.
+  function frame({ wall }, ratio) {
+    const soup = new Soup(), opening = new Soup(), h = Math.sqrt(0.46 / ratio), W = h * ratio / 2, H = h / 2, e = 0.05;
+    const wood = [0.155, 0.072, 0.03], shadow = [0.36, 0.17, 0.045], o = 0.03;
+    soup.place(...wall.at, wall.yaw); opening.place(...wall.at, wall.yaw);
+    soup.quad([-W - e + 0.05, -H - e - 0.07, 0.002], [W + e + 0.05, -H - e - 0.07, 0.002], [W + e + 0.05, H + e - 0.07, 0.002], [-W - e + 0.05, H + e - 0.07, 0.002], shadow);
+    for (const s of [-1, 1]) {
+      soup.beam([-W - e, s * (H + e / 2), o], [W + e, s * (H + e / 2), o], e, 0.05, shade(wood, s > 0 ? 1.5 : 0.9), [0, 0, 1]);
+      soup.beam([s * (W + e / 2), -H, o], [s * (W + e / 2), H, o], e, 0.05, shade(wood, 1.15), [0, 0, 1]);
+    }
+    opening.quad([-W, -H, o], [W, -H, o], [W, H, o], [-W, H, o], [0, 0, 0]);
+    const [x, y, z] = wall.at, m = Math.cos(wall.yaw), n = Math.sin(wall.yaw), world = ([a, b, c]) => [x + a * m + c * n, y + b, z - a * n + c * m];
+    return { frame: soup, opening, corners: [[-W, H, o], [W, H, o], [-W, -H, o]].map(world) };
   }
 
-  return { build, easel, smooth, random, Soup, rgb, shade, mix };
+  return { build, frame, smooth, random, Soup, rgb, shade, mix };
 })();
