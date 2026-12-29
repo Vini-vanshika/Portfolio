@@ -1,39 +1,68 @@
-@font-face {
-  font-family: "Gilda Display";
-  src: url("../assets/fonts/gilda-display-latin-400-normal.woff2") format("woff2");
-  font-display: swap;
-}
+@font-face { font-family: Fredoka; src: url("../assets/fonts/fredoka-latin.woff2") format("woff2"); font-weight: 300 700; font-display: swap; }
+@font-face { font-family: Nunito; src: url("../assets/fonts/nunito-latin.woff2") format("woff2"); font-weight: 200 1000; font-display: swap; }
 
-:root {
-  --green: #1F3D33;
-  --cream: #EDEAE0;
+/* Registered as colours so they can fade from sunrise to sunset */
+@property --ink { syntax: "<color>"; inherits: true; initial-value: #1F3D33; }
+@property --paper { syntax: "<color>"; inherits: true; initial-value: #FFF8EF; }
+@property --high { syntax: "<color>"; inherits: true; initial-value: #CFE3F0; }
+@property --mid { syntax: "<color>"; inherits: true; initial-value: #FDE9DA; }
+@property --low { syntax: "<color>"; inherits: true; initial-value: #FFF5EA; }
+@property --sky { syntax: "<color>"; inherits: true; initial-value: #ACCDE5; }
+@property --mist { syntax: "<color>"; inherits: true; initial-value: #FAF1E6; }
+
+:root { /* Sunrise */
+  color-scheme: light;
+  --ink: #1F3D33;                                    /* text and buttons */
+  --paper: #FFF8EF;                                  /* cards, and text on buttons */
+  --press: #2E5647;                                  /* button under the cursor */
+  --high: #CFE3F0; --mid: #FDE9DA; --low: #FFF5EA;   /* page background, top to bottom */
+  --sky: #ACCDE5;                                    /* behind the name and menu, over the lake */
+  --mist: #FAF1E6;                                   /* along the lake's near edge */
+  --thread: #FFF8EF;                                 /* line under each name tag */
+  --shadow: 38 62 84;
+  /* The words change over quickly at the halfway point, so they stay readable. */
+  transition: --paper 1.5s ease, --high 1.5s ease, --mid 1.5s ease, --low 1.5s ease, --sky 1.7s ease, --mist 1.7s ease, --ink .4s ease .6s;
+}
+:root[data-mode="sunset"] {
+  color-scheme: dark;
+  --ink: #FBF1E6;
+  --paper: #232152;
+  --press: #FFFFFF;
+  --high: #171A45; --mid: #2B2560; --low: #4A3270;
+  --sky: #181B46;
+  --mist: #0F1130;
+  --thread: rgb(251 241 230 / .62);
+  --shadow: 6 6 28;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
 
-html { background: var(--cream); -webkit-text-size-adjust: 100%; }
+html { background: linear-gradient(var(--high), var(--mid) 50%, var(--low)) fixed var(--low); -webkit-text-size-adjust: 100%; }
 
 body {
   margin: 0;
-  color: var(--green);
-  font-family: "Gilda Display", Georgia, serif;
-  font-size: 1.125rem;
-  line-height: 1.45;
+  color: var(--ink);
+  font-family: Nunito, system-ui, sans-serif;
+  font-size: 1.0625rem;
+  font-weight: 500;
+  line-height: 1.55;
 }
 
-h1 { margin: 0; font-weight: 400; letter-spacing: -.015em; line-height: 1.06; }
+h1, h2, .menu, .mode, .back, .tags, .enter, .leave, .projects a { font-family: Fredoka, Nunito, system-ui, sans-serif; }
+h1 { margin: 0; font-weight: 700; line-height: 1; }
 a { color: inherit; text-decoration: none; }
 
-:focus-visible { outline: 2px solid currentColor; outline-offset: 6px; }
+:focus-visible { outline: 2.5px solid currentColor; outline-offset: 5px; border-radius: 6px; }
 
-/* Thin underline that draws in; shared by the menu and the back link */
+/* Underline that draws in; shared by the menu and the back link */
 .menu a, .back {
-  background: linear-gradient(currentColor, currentColor) 0 calc(50% + .85em) / 0 1px no-repeat;
+  font-weight: 500;
+  background: linear-gradient(currentColor, currentColor) 0 calc(50% + .85em) / 0 2px no-repeat;
   transition: background-size .35s ease;
 }
-.menu a:hover, .back:hover { background-size: 100% 1px; }
+.menu a:hover, .back:hover { background-size: 100% 2px; }
 
-/* ------------------------------------------------------- Placeholder pages */
+/* ----------------------------------------------------------- Inner pages */
 
 .inside {
   display: flex;
@@ -41,12 +70,12 @@ a { color: inherit; text-decoration: none; }
   align-items: flex-start;
   min-height: 100vh;
   min-height: 100svh;
-  padding: 12px clamp(20px, 6vw, 96px) 0;
+  padding: max(12px, env(safe-area-inset-top)) clamp(20px, 6vw, 96px) 0;
 }
-.back { display: inline-flex; align-items: center; min-height: 48px; background-size: 100% 1px; }
-.back:hover { background-size: 40% 1px; }
+.back { display: inline-flex; align-items: center; min-height: 48px; background-size: 100% 2px; }
+.back:hover { background-size: 40% 2px; }
 .inside h1 { margin-top: clamp(1.5rem, 7vh, 4.5rem); font-size: clamp(2.75rem, 8vw, 5.5rem); }
-.inside p { margin: .6rem 0 clamp(2rem, 6vh, 4rem); font-size: 1.25rem; }
+.inside p { max-width: 34em; margin: 1rem 0 clamp(2rem, 6vh, 4rem); font-size: 1.25rem; }
 .view {
   display: block;
   flex: 1 1 0;
@@ -56,10 +85,36 @@ a { color: inherit; text-decoration: none; }
   object-fit: cover;
   object-position: 0 45%;
 }
-.view-gaming { object-position: 32% 40%; }
-.view-fintech { object-position: 62% 42%; }
-.view-ecommerce { object-position: 92% 45%; }
+
+/* Project pages: words on one side, the cottage's painting on the other */
+.room { display: grid; gap: 0 clamp(32px, 7vw, 120px); width: 100%; padding-bottom: 48px; }
+.frame { /* wood, then a soft mount, then the painting */
+  justify-self: center;
+  align-self: center;
+  margin: 0;
+  padding: clamp(12px, 2vw, 22px);
+  border: clamp(9px, 1.3vw, 14px) solid #7A5637;
+  border-color: #8D6743 #6E4C30 #63432A #835E3C;
+  border-radius: 4px;
+  background: #FBF6EC;
+  box-shadow: 0 2px 3px rgb(var(--shadow) / .3), 0 26px 50px -12px rgb(var(--shadow) / .5);
+}
+.frame > div {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: .8;
+  width: min(100vw - 110px, 600px, var(--sharp, 600px), 66vh * var(--ratio, .8));
+  background: #E9DFCF;
+  box-shadow: 0 0 0 1px rgb(60 40 20 / .25);
+}
+.frame noscript img { width: 100%; }
+@media (min-width: 860px) {
+  .room { flex: 1; grid-template-columns: 1fr auto; align-items: center; }
+  .room .words { padding-bottom: 6vh; }
+  .room h1 { margin-top: 0; }
+  .frame > div { width: min(46vw, 600px, var(--sharp, 600px), 66vh * var(--ratio, .8)); }
+}
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { transition: none !important; }
+  :root, *, *::before, *::after { transition: none !important; }
 }

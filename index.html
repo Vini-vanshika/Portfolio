@@ -3,13 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Product design portfolio</title>
-  <meta name="description" content="Product design for gaming, fintech and e-commerce.">
-  <meta name="theme-color" content="#EDEAE0">
+  <title>Vanshika – AI Product Designer</title>
+  <meta name="description" content="Vanshika is an AI Product Designer working across gaming, fintech and e-commerce.">
+  <meta name="theme-color" content="#A9CCE4">
   <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
-  <link rel="preload" href="assets/fonts/gilda-display-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/fredoka-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/lake.css">
+  <script src="js/mode.js"></script>
   <script>
     // Without WebGL 2 (or if this never runs) the page is simply the project list.
     (function () {
@@ -23,11 +24,30 @@
   <script src="js/vendor/three.custom.min.js" defer onerror="noLake()"></script>
   <script src="js/kenney-models.js" defer onerror="noLake()"></script>
   <script src="js/lake-models.js" defer onerror="noLake()"></script>
+  <script src="js/lake-water.js" defer onerror="noLake()"></script>
+  <script src="js/lake-life.js" defer onerror="noLake()"></script>
+  <script src="js/paintings.js" defer onerror="noLake()"></script>
   <script src="js/lake.js" defer onerror="noLake()"></script>
 </head>
 <body>
   <header class="top">
-    <h1>Come in, the&nbsp;lights are&nbsp;on.</h1>
+    <div class="name">
+      <h1>Vanshika</h1>
+      <p>AI Product Designer</p>
+    </div>
+    <fieldset class="mode">
+      <legend>Time of day</legend>
+      <label>
+        <input type="radio" name="mode" value="sunrise" autocomplete="off" checked>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.6" fill="currentColor"/><path d="M12 2.4v2.4M12 19.2v2.4M2.4 12h2.4M19.2 12h2.4M5.2 5.2l1.7 1.7M17.1 17.1l1.7 1.7M5.2 18.8l1.7-1.7M17.1 6.9l1.7-1.7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <span>Sunrise</span>
+      </label>
+      <label>
+        <input type="radio" name="mode" value="sunset" autocomplete="off">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.3 14.6A8.8 8.8 0 0 1 9.4 3.7a8.8 8.8 0 1 0 10.9 10.9Z" fill="currentColor"/></svg>
+        <span>Sunset</span>
+      </label>
+    </fieldset>
     <nav class="menu" aria-label="Main">
       <a id="projects" href="pages/projects.html">Projects</a>
       <a id="about" href="pages/about.html">About</a>
@@ -38,6 +58,7 @@
   <main>
     <!-- The 3D lake. Hidden unless it can run. -->
     <div class="stage">
+      <div class="paintings" aria-hidden="true"></div> <!-- seen through the cottage windows -->
       <canvas aria-hidden="true"></canvas>
       <div class="tags" role="group" aria-label="Cottages on the lake">
         <button type="button" data-isle="gaming"><span>Gaming</span></button>

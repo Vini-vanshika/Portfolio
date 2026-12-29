@@ -17,11 +17,13 @@
     const visit = document.querySelector('.visit'), title = visit.querySelector('h2'), enter = visit.querySelector('.enter'), leave = visit.querySelector('.leave');
     const calm = matchMedia('(prefers-reduced-motion: reduce)');
     const coarse = matchMedia('(pointer: coarse)').matches;
-    const { build, smooth, random } = LakeModels;
+    const { build, easel, smooth } = LakeModels;
+    const stacked = matchMedia('(max-width: 640px), (max-width: 860px) and (orientation: portrait)'); // same rule as in lake.css
+    const header = document.querySelector('.top');
 
     /* -------------------------------------------------------------- Scene */
 
-    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
     renderer.toneMapping = THREE.AgXToneMapping;
     renderer.toneMappingExposure = 1.5;
     renderer.shadowMap.enabled = true;
@@ -35,24 +37,45 @@
     const matte = new THREE.MeshLambertMaterial({ vertexColors: true });
     const solid = world.solid.mesh(matte);
     solid.castShadow = solid.receiveShadow = true;
-    scene.add(solid, world.lights.mesh(lamplight()));
+    const lights = world.lights.mesh(lamplight());
+    scene.add(solid, lights);
 
-    // Low sun from the left, cool sky from above, a little warmth bounced off the ground.
-    const sunFrom = new THREE.Vector3(-0.62, 0.62, 1).normalize();
-    const sun = new THREE.DirectionalLight('#FFCB8E', 4.6);
-    sun.position.copy(sunFrom).multiplyScalar(70);
+    // Sunrise: a low sun from the left under a soft blue sky. Sunset: moonlight from the right,
+    // and the lamps take over. One lamp in the sky plays both, crossing over while it is dark.
+    const SUN = { from: new THREE.Vector3(-0.62, 0.62, 1).normalize(), colour: '#FFD2A4', strength: 4.3 };
+    const MOON = { from: new THREE.Vector3(1.05, 0.95, -0.42).normalize(), colour: '#AEB9F4', strength: 1.9 };
+    const AIR = { sky: ['#CBDAEE', '#7C86D2'].map((c) => new THREE.Color(c)), ground: ['#A3917A', '#5B4A70'].map((c) => new THREE.Color(c)), strength: [2.05, 1.75] };
+    const sun = new THREE.DirectionalLight(), air = new THREE.HemisphereLight();
     sun.castShadow = true;
     Object.assign(sun.shadow.camera, { left: -30, right: 30, top: 30, bottom: -30, near: 10, far: 130 });
     sun.shadow.mapSize.setScalar(Math.min(coarse ? 2048 : 4096, renderer.capabilities.maxTextureSize));
     sun.shadow.radius = 4;
     sun.shadow.normalBias = 0.05;
     sun.shadow.bias = -0.0006;
-    scene.add(sun, new THREE.HemisphereLight('#C3CBD8', '#93805F', 1.9));
+    scene.add(sun, air);
+
+    let hour = 0, up = null; // 0 is sunrise, 1 is sunset
+    function setHour(n) {
+      hour = n;
+      const now = n < 0.5 ? SUN : MOON;
+      if (up !== now) { up = now; sun.position.copy(now.from).multiplyScalar(70); sun.color.set(now.colour); renderer.shadowMap.needsUpdate = true; }
+      sun.intensity = now.strength * smooth(0, 0.5, Math.abs(n - 0.5));
+      air.color.lerpColors(...AIR.sky, n); air.groundColor.lerpColors(...AIR.ground, n);
+      air.intensity = AIR.strength[0] + (AIR.strength[1] - AIR.strength[0]) * n;
+      water.setNight(n);
+      lights.material.color.setScalar(0.85 + 0.4 * n);
+      for (const isle of world.isles) glow(isle);
+    }
+    function glow(isle) {
+      const k = isle.shine * (0.9 + 0.3 * hour);
+      isle.window.material.color.setRGB(k, k * 0.98, k);
+      isle.lamp.intensity = (6 + 17 * hour) * isle.shine ** 2;
+    }
 
     for (const isle of world.isles) {
       isle.shine = 1; isle.shineGoal = 1;
       isle.window = isle.glow.mesh(lamplight());
-      isle.lamp = new THREE.PointLight('#FFAE5C', 1, 7.5, 1.6);
+      isle.lamp = new THREE.PointLight('#FFAE5C', 1, 9, 1.6);
       const { x, y, z, dir } = isle.home;
       isle.lamp.position.set(x + dir[0] * 2.9, y + 1.25, z + dir[1] * 2.9);
       scene.add(isle.window, isle.lamp);
@@ -89,13 +112,14 @@
     }, { l: 99, r: -99, b: 99, t: -99 });
 
     function frameAll() {
-      const small = width < 700, short = height < 480, top = short ? 72 : small ? 118 : 84, bottom = short ? 26 : small ? 64 : 50, side = small ? 8 : 36;
-      const k = Math.min((width - side * 2) / (bounds.r - bounds.l), (height - top - bottom) / (bounds.t - bounds.b));
+      const small = stacked.matches, short = height < 480, under = short ? 66 : small ? header.offsetHeight + 4 : 92, bottom = short ? 26 : small ? 62 : 48, side = width < 700 ? 8 : 36;
+      const fit = (top) => Math.min((width - side * 2) / (bounds.r - bounds.l), (height - top - bottom) / (bounds.t - bounds.b));
+      const top = under + (small ? Math.max(0, 80 - 3.2 * fit(under + 40)) : 0), k = fit(top); // room for the first name tag on tiny screens
       return { u: (bounds.l + bounds.r) / 2, v: ((bounds.b + bounds.t) / 2 + (top - bottom) / 2 / k) / SIN, k };
     }
     function frameIsle(isle) {
-      const { x, y, z, dir } = isle.home, small = width < 700, beside = height < 480 && width > 600; // same rule as in lake.css
-      const top = beside ? 62 : small ? 128 : 84, panel = beside ? 12 : 200;
+      const { x, y, z, dir } = isle.home, small = width < 700, beside = height < 480 && width > 640; // same rule as in lake.css
+      const top = beside ? 54 : stacked.matches ? header.offsetHeight + 4 : 84, panel = beside ? 12 : 200;
       const k = Math.min(width / (small ? 7.6 : 13), (height - top - panel) / 7.2); // fits between menu and panel
       return { u: across(x + dir[0] * 0.8, z + dir[1] * 0.8) + (beside ? 150 / k : 0), v: along(x, z) + (y * COS + 1.55 - (panel - top) / 2 / k) / SIN, k };
     }
@@ -125,104 +149,76 @@
 
     /* --------------------------------------------------------------- Water
        The view direction is fixed, so what the lake mirrors at each point never
-       changes. The reflection is therefore painted once into a texture and only
-       rippled after that: a mirror lake for the price of a flat plane.       */
+       changes. The reflection is therefore painted once into a texture (one for
+       each time of day) and only rippled after that.                         */
 
-    const EXTENT = 66;
-    const water = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.ShaderMaterial({
-      uniforms: {
-        time: { value: 0 }, noise: { value: noiseMap() }, shore: { value: shoreMap() },
-        mirror: { value: null }, mirrorAt: { value: new THREE.Matrix4() }, sun: { value: new THREE.Vector2(sunFrom.x, sunFrom.z).normalize() },
-      },
-      vertexShader: 'varying vec3 at; void main(){ at = position; gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.); }',
-      fragmentShader: `
-        varying vec3 at;
-        uniform float time; uniform sampler2D noise, shore, mirror; uniform mat4 mirrorAt; uniform vec2 sun;
-        float toShore(vec2 p){ return texture2D(shore, p / ${EXTENT.toFixed(1)} + .5).r * 10. - 2.; }
-        void main(){
-          float u = (at.x - at.z) * .7071, v = -(at.x + at.z) * .7071;
-          vec2 q = vec2(u * .030, v * .085);
-          float a = texture2D(noise, q + time * vec2(.0035, .0060)).r;
-          float b = texture2D(noise, q * 2.7 + vec2(.37, .11) - time * vec2(.0050, .0090)).r;
-          float wave = a + b - 1.;
+    const water = LakeWater(world, { layout, coarse, sunFrom: SUN.from });
+    const life = LakeLife(world, { layout, coarse, ripple: water.ripple });
+    scene.add(water.mesh);
 
-          // Open water: deep green-blue close by, warming towards the light
-          vec3 near = vec3(.345, .463, .447), mid = vec3(.565, .635, .592), far = vec3(.890, .800, .663);
-          float light = v * .75 - u * .55 + wave * 3.5;
-          vec3 c = mix(near, mid, smoothstep(-26., 0., light));
-          c = mix(c, far, smoothstep(-2., 27., light));
-          c += wave * .035;
-
-          // Shallows, and the shade each island throws away from the sun
-          float d = toShore(at.xz);
-          c = mix(c, vec3(.640, .640, .505), (1. - smoothstep(-.2, 1.9, d + wave * .5)) * .55);
-          float dim = 1. - smoothstep(-.6, .8, toShore(at.xz + sun * 1.5));
-          c *= 1. - .16 * dim;
-
-          // Mirrored islands
-          vec2 m = (mirrorAt * vec4(at, 1.)).xy + vec2(wave * .0035, wave * .0110);
-          vec4 r = texture2D(mirror, m);
-          vec3 seen = sRGBTransferOETF(vec4(toneMapping(r.rgb / max(r.a, .001)), 1.)).rgb;
-          c = mix(c, mix(seen, c, .25) * vec3(.93, .97, .95), r.a * (.74 + wave * .25));
-
-          // A thin bright waterline, and sun catching the ripples
-          c += vec3(.95, .88, .74) * .12 * smoothstep(.13, .01, d - wave * .06);
-          float g = texture2D(noise, vec2(u * .20, v * .95) + time * vec2(.004, -.012)).r * texture2D(noise, vec2(u * .13 + .3, v * .62) - time * vec2(.007, .004)).r;
-          c += vec3(1., .84, .58) * smoothstep(.43, .60, g) * smoothstep(-4., 26., light) * .30 * (1. - r.a);
-          gl_FragColor = vec4(c, 1.);
-        }`,
-    }));
-    water.geometry.setAttribute('position', new THREE.Float32BufferAttribute([-300, 0, 300, 300, 0, 300, 300, 0, -300, -300, 0, 300, 300, 0, -300, -300, 0, -300], 3));
-    water.frustumCulled = false;
-    scene.add(water);
-
-    function noiseMap() { // soft repeating noise
-      const n = 128, out = new Uint8Array(n * n), r = random(3);
-      const grids = [8, 16, 32].map((g) => ({ g, v: Float32Array.from({ length: g * g }, r) }));
-      for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
-        let sum = 0;
-        for (const [i, { g, v }] of grids.entries()) {
-          const fx = x / n * g, fy = y / n * g, x0 = Math.floor(fx), y0 = Math.floor(fy), sx = smooth(0, 1, fx - x0), sy = smooth(0, 1, fy - y0);
-          const p = (a, b) => v[(b % g) * g + (a % g)];
-          sum += ((p(x0, y0) * (1 - sx) + p(x0 + 1, y0) * sx) * (1 - sy) + (p(x0, y0 + 1) * (1 - sx) + p(x0 + 1, y0 + 1) * sx) * sy) * [0.55, 0.3, 0.15][i];
-        }
-        out[y * n + x] = Math.min(255, Math.max(0, ((sum - 0.5) * 1.5 + 0.5) * 255));
-      }
-      const t = new THREE.DataTexture(out, n, n, THREE.RedFormat);
-      t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true;
-      return t;
-    }
-    function shoreMap() { // distance to the nearest shore
-      const n = 320, out = new Uint8Array(n * n);
-      for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
-        const d = world.shoreDistance(((x + 0.5) / n - 0.5) * EXTENT, ((y + 0.5) / n - 0.5) * EXTENT);
-        out[y * n + x] = Math.min(255, Math.max(0, (d + 2) / 10 * 255));
-      }
-      const t = new THREE.DataTexture(out, n, n, THREE.RedFormat);
-      t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true;
-      return t;
-    }
-
-    let mirror = null;
-    function paintOnce() { // shadows and reflection
-      renderer.shadowMap.needsUpdate = true;
-      const wide = bounds.r - bounds.l + 6, tall = bounds.t - bounds.b + 14, size = Math.min(2048, renderer.capabilities.maxTextureSize);
+    const mirrors = {};
+    function paintMirror(night) {
+      const name = night ? 'mirrorNight' : 'mirrorDay', now = hour;
+      if (mirrors[name]) return;
+      const wide = bounds.r - bounds.l + 6, tall = bounds.t - bounds.b + 14, size = Math.min(coarse ? 1024 : 2048, renderer.capabilities.maxTextureSize);
       const w = wide > tall ? size : Math.round(size * wide / tall), h = wide > tall ? Math.round(size * tall / wide) : size;
-      mirror?.dispose();
-      mirror = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: 4 });
+      const mirror = mirrors[name] = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: coarse ? 2 : 4 });
       const u = (bounds.l + bounds.r) / 2, v = (bounds.b + bounds.t) / 2 / SIN - 4, x = (u - v) * R2, z = (-u - v) * R2;
       const eye = new THREE.OrthographicCamera(-wide / 2, wide / 2, tall / 2, -tall / 2, 1, 260);
       eye.position.set(x + back.x * 110, -back.y * 110, z + back.z * 110); // the camera, seen in the mirror
       eye.lookAt(x, 0, z);
       eye.updateMatrixWorld();
-      water.visible = false;
+      water.mesh.visible = life.group.visible = false;
+      setHour(night ? 1 : 0);
       renderer.clippingPlanes = [new THREE.Plane(new THREE.Vector3(0, 1, 0), 0.02)];
       renderer.setRenderTarget(mirror); renderer.setClearColor(0, 0); renderer.clear();
       renderer.render(scene, eye);
       renderer.setRenderTarget(null); renderer.clippingPlanes = [];
-      water.visible = true;
-      water.material.uniforms.mirror.value = mirror.texture;
-      water.material.uniforms.mirrorAt.value.set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 1, 0, 0, 0, 0, 1).multiply(eye.projectionMatrix).multiply(eye.matrixWorldInverse);
+      water.mesh.visible = life.group.visible = true;
+      setHour(now);
+      const { uniforms } = water;
+      uniforms[name].value = mirror.texture;
+      uniforms.mirrorDay.value ||= mirror.texture; uniforms.mirrorNight.value ||= mirror.texture;
+      uniforms.mirrorAt.value.set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 1, 0, 0, 0, 0, 1).multiply(eye.projectionMatrix).multiply(eye.matrixWorldInverse);
+    }
+
+    /* --------------------------------------------------------- Paintings
+       Each hangs under the canvas and shows through a clear opening in its easel.
+       The view never turns, so a flat CSS transform lines up with it exactly. */
+
+    const rack = stage.querySelector('.paintings'), clear = new THREE.MeshBasicMaterial({ color: 0, opacity: 0, blending: THREE.NoBlending });
+    const hung = [];
+    for (const isle of world.isles) {
+      const box = document.createElement('div');
+      Paintings.hang(box, isle.id).then((ratio) => {
+        const { frame, opening, corners } = easel(isle, ratio);
+        rack.append(box);
+        scene.add(frame.mesh(isle.window.material), opening.mesh(clear));
+        hung.push({ box, corners, w: 240, h: 240 / ratio });
+        drawnAt = ''; wake();
+      });
+    }
+    function placePaintings() {
+      for (const { box, corners, w, h } of hung) {
+        const [a, b, c] = corners.map((p) => spot(...p));
+        box.style.transform = `matrix(${[(b.left - a.left) / w, (b.top - a.top) / w, (c.left - a.left) / h, (c.top - a.top) / h, a.left, a.top].map((n) => n.toFixed(5))})`;
+      }
+    }
+
+    /* ------------------------------------------------------- Time of day */
+
+    let dusk = null; // the fade in progress
+    addEventListener('modechange', () => {
+      const to = root.dataset.mode === 'sunset' ? 1 : 0;
+      paintMirror(to === 1);
+      if (calm.matches || !watching()) { dusk = null; setHour(to); } else dusk = { from: hour, to, start: 0 };
+      wake();
+    });
+    function moveDusk(now) {
+      dusk.start ||= now;
+      const t = Math.min(1, (now - dusk.start) / 1900);
+      setHour(dusk.from + (dusk.to - dusk.from) * smooth(0, 1, t));
+      if (t === 1) dusk = null;
     }
 
     /* ------------------------------------------------------------ Labels */
@@ -287,10 +283,20 @@
     }
     // Listening on the stage means a drag may also start on a name tag.
     const isleOf = (e, p) => { const tag = e.target.closest('[data-isle]'); return tag?.matches('button') ? world.isles.find((i) => i.id === tag.dataset.isle) : under(p.left, p.top); };
+    // Ripples: every so often along the cursor's way across open water, and wherever a finger lands.
+    const lakeAt = (p) => { const u = view.u + (p.left - width / 2) / view.k, v = view.v - (p.top - height / 2) / view.k / SIN; return v < water.horizon && { x: (u - v) * R2, z: (-u - v) * R2 }; };
+    let wet = { x: 1e3, z: 0, when: 0 };
+    function ripple(p, strength, apart) {
+      if (calm.matches) return;
+      const w = lakeAt(p), now = performance.now();
+      if (!w || now - wet.when < 90 || Math.hypot(w.x - wet.x, w.z - wet.z) < apart || world.shoreDistance(w.x, w.z) < 0.15) return;
+      water.ripple(w.x, w.z, strength); wet = { ...w, when: now }; wake();
+    }
     stage.addEventListener('pointerdown', (e) => {
       if ((e.pointerType === 'mouse' && e.button) || e.target.closest('.visit, .foot button')) return;
       if (!touches.size) moved = 0;
       touches.set(e.pointerId, at(e)); pinch = 0;
+      if (touches.size === 1 && !e.target.closest('button')) ripple(at(e), 1.3, 0);
     });
     stage.addEventListener('pointermove', (e) => {
       const last = touches.get(e.pointerId), p = at(e);
@@ -299,6 +305,7 @@
         const isle = (!e.target.closest('.visit, .foot button') && isleOf(e, p)) || null;
         if (isle !== lit) light(isle);
         canvas.style.cursor = isle ? 'pointer' : '';
+        if (e.target === canvas) ripple(p, 0.55, Math.max(0.9, 34 / view.k));
         return;
       }
       const dx = p.left - last.left, dy = p.top - last.top;
@@ -347,17 +354,20 @@
       if (!calm.matches || busy) frame = requestAnimationFrame(draw);
       if (!busy && gap < 30) return; // still water needs only 30 frames a second
       last = now;
-      if (!calm.matches) clock += Math.min(gap, 60) / 1000;
+      const dt = calm.matches ? 0 : Math.min(gap, 60) / 1000;
+      clock += dt;
+      if (dusk) { moveDusk(now); awake = 12; }
       if (glide) { moveGlide(now); awake = 12; }
       for (const isle of world.isles) {
         const step = (isle.shineGoal - isle.shine) * (calm.matches ? 1 : 0.12);
+        if (!step) continue;
         if (Math.abs(step) > 0.002) { isle.shine += step; awake = Math.max(awake, 2); } else isle.shine = isle.shineGoal;
-        isle.window.material.color.setRGB(isle.shine, isle.shine * 0.98, isle.shine);
-        isle.lamp.intensity = 11 * isle.shine ** 2;
+        glow(isle);
       }
-      water.material.uniforms.time.value = clock;
+      water.uniforms.time.value = clock;
+      if (life.update(dt, clock, hour, view.k * renderer.getPixelRatio())) awake = Math.max(awake, 2); // a leap deserves every frame
       const key = `${view.u},${view.v},${view.k},${width},${height}`;
-      if (key !== drawnAt) { drawnAt = key; aimCamera(); placeTags(); }
+      if (key !== drawnAt) { drawnAt = key; aimCamera(); placeTags(); placePaintings(); root.classList.toggle('near', view.k > home.k * 1.08 || view.v - home.v > 0.6 || Math.abs(view.u - home.u) > 3); }
       renderer.render(scene, camera);
       if (busy) easeOff(gap);
     }
@@ -378,7 +388,8 @@
     }
 
     Object.assign(view, home); resize(); Object.assign(view, home);
-    paintOnce();
+    setHour(root.dataset.mode === 'sunset' ? 1 : 0);
+    paintMirror(hour === 1);
     const arrived = world.isles.find((i) => `#${i.id}` === location.hash);
     if (arrived) choose(arrived, true, true); // coming back from that cottage's page
     new ResizeObserver(resize).observe(stage);
@@ -389,6 +400,11 @@
     resume = () => { resize(); wake(); };
     draw(performance.now());
     root.classList.add('ready');
-    window.lake = { view, info: renderer.info, world, spot, layout }; // handy in the console
+    // Fish, dolphins and fireflies join as soon as the graphics card has their shaders ready.
+    renderer.compileAsync(life.group, camera, scene).then(() => { scene.add(life.group); wake(); });
+    window.lake = { // handy in the console
+      view, info: renderer.info, world, spot, layout, life, water, hour(n) { setHour(n); wake(); },
+      skip(seconds) { for (let t = 0; t < seconds; t += 1 / 30) { clock += 1 / 30; water.uniforms.time.value = clock; life.update(1 / 30, clock, hour, view.k * renderer.getPixelRatio()); } wake(); },
+    };
   }
 })();
