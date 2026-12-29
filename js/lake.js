@@ -275,6 +275,20 @@
       const foot = spot(x, y, z), k = view.k, slack = coarse ? 12 : 5;
       return Math.abs(left - foot.left) < wide * k + slack && top < foot.top + 0.4 * k + slack && top > foot.top - tall * COS * k - slack;
     })?.isle;
+    // Up close, she looks towards the cursor, or towards the last tap. A few seconds without either, or
+    // leaving the cottage, and she goes back to what she was doing.
+    const LOOKS_FOR = 3000;
+    let seen = null; // where and when
+    const near = () => chosen && !glide;
+    addEventListener('pointermove', (e) => { if (e.pointerType !== 'touch') seen = { left: e.clientX, top: e.clientY, when: performance.now() }; });
+    addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch' && near()) seen = { left: e.clientX, top: e.clientY, when: performance.now() }; });
+    document.documentElement.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'touch') seen = null; });
+    function lookAround() {
+      if (!near() || !seen || calm.matches || performance.now() - seen.when > LOOKS_FOR) return crew.look(null);
+      const { at: [x, y, z], eyes } = crew.people.find((p) => p.isle === chosen), face = spot(x, y + eyes, z);
+      crew.look(chosen.id, (seen.left - face.left) / view.k, (face.top - seen.top) / view.k);
+    }
+
     let lower;
     function greet(isle) { // a tap on her
       crew.wave(isle.id); wake();
@@ -390,6 +404,7 @@
       }
       water.uniforms.time.value = clock;
       if (life.update(dt, clock, hour, view.k * renderer.getPixelRatio())) awake = Math.max(awake, 2); // a leap deserves every frame
+      lookAround();
       if (crew.update(dt, clock, calm.matches)) awake = Math.max(awake, 2);
       const key = `${view.u},${view.v},${view.k},${width},${height}`;
       if (key !== drawnAt) { drawnAt = key; aimCamera(); placeTags(); placePaintings(); root.classList.toggle('near', view.k > home.k * 1.08 || view.v - home.v > 0.6 || Math.abs(view.u - home.u) > 3); }
