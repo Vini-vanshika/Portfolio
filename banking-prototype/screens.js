@@ -167,10 +167,10 @@ const SCREENS = {
     })[idStatus(id)];
     const meanings = [
       ['have', 'You have this', 'bring the original.'],
-      ['onArrival', 'You get this when you arrive', 'you don’t need it yet.'],
+      ['onArrival', 'You get this when you arrive', 'bring it to your visit after you land.'],
       ['missing', 'You still need this', 'get it before your visit.'],
     ].filter(([name]) => bank.ids.some(id => idStatus(id) === name)); // only the ones on this screen
-    const toGet = bank.ids.filter(id => ['missing', 'onArrival'].includes(idStatus(id)));
+    const toGet = bank.ids.filter(id => idStatus(id) === 'missing');
     const reminder = idStatus('passport') === 'unsure' ? 'Not sure what you have?'
       : toGet.length ? `Still needed: ${list(toGet.map(id => lower(IDS[id].label)))}.` : '';
     const item = (doc, tag) => `<li>${icon(doc.icon, 'doc')}<div><strong>${doc.label}</strong><p>${doc.note}</p>${tag}</div></li>`;
@@ -215,7 +215,7 @@ const SCREENS = {
   review: () => {
     const bank = bankById(state.bank);
     const line = (term, value, to, what) => `<div><dt>${term}</dt><dd>${value}</dd>${to ? `<dd class="change"><a class="link" href="#${to}" aria-label="Change ${what}">Change</a></dd>` : ''}</div>`;
-    return signUp('review', 'Check and send', `
+    return signUp('review', 'Check your details', `
     <dl class="answers">
       ${line('Bank', `${bank.code}, ${bank.full}`, 'accounts', 'bank')}
       ${line('Name', PERSON.name, 'details', 'name')}
