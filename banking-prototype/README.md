@@ -16,9 +16,9 @@ To open one screen directly, add its name to the address, such as `index.html#ac
 
 | Finding | In the prototype |
 | --- | --- |
-| Banks were hard to compare | Fees, perks and offers sit side by side in one table |
-| Sign-up offers were missed | Each offer shows whether it's still open to the student, and what they must do to get it |
-| Accepted ID was unclear, and a student card didn't work | "Won't be accepted" gets as much space as "Bring these", and choosing only a student card shows a warning |
+| Banks were hard to compare | Each bank has a card with the fee, offer and ID in the same place. Perks and offer conditions open underneath, and the cards sit side by side on wide screens |
+| Sign-up offers were missed | Each offer shows an example end date, whether it's still open to the student, and what they must do to get it |
+| Accepted ID was unclear, and a student card didn't work | "Won't be accepted" gets as much space as "Bring these", and choosing only a student card shows a warning. The cards and "What to bring" read the same ID list, and a reminder names anything still missing |
 | Students wanted this early | "Not there yet" is an answer, and an airport desk is one of the places to go |
 
 ## Example content only

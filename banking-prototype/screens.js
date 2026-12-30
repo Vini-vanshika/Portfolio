@@ -25,7 +25,12 @@ const logo = bank => `<svg class="logo ${bank.id}" viewBox="0 0 32 32" aria-hidd
 const list = words => words.length < 2 ? words.join('') : `${words.slice(0, -1).join(', ')} and ${words[words.length - 1]}`;
 const lower = text => text[0].toLowerCase() + text.slice(1);
 const back = (to, label = 'Back') => `<a class="back" href="#${to}">${icon('back')}${label}</a>`;
-const conditions = offer => [offer.months ? `Open within ${offer.months} months of arriving` : 'Open any time', offer.task];
+const conditions = bank => [
+  `Open the account by ${offerEnds(bank)}`,
+  ...(bank.offer.months ? [`Open it within ${bank.offer.months} months of arriving`] : []),
+  bank.offer.task,
+];
+const wide = matchMedia('(min-width: 900px)'); // room for the cards side by side
 
 const ART = `
 <svg class="art" viewBox="28 8 322 230" role="img" aria-label="A passport and a study permit are accepted. A student card is not.">
@@ -117,12 +122,29 @@ const SCREENS = {
     const fits = results.filter(r => !r.problem).map(r => r.bank);
     const misses = results.filter(r => r.problem);
     const have = ids.includes('unsure') ? 'not sure about ID' : list(ids.map(id => lower(IDS[id].label)));
-    const row = (heading, cell) => `
-      <tbody>
-        <tr><th colspan="${fits.length}" scope="rowgroup">${heading}</th></tr>
-        <tr>${fits.map(b => `<td>${cell(b)}</td>`).join('')}</tr>
-      </tbody>`;
-    const bullets = items => `<ul>${items.map(i => `<li>${i}</li>`).join('')}</ul>`;
+    const bullets = items => `<ul class="dots">${items.map(i => `<li>${i}</li>`).join('')}</ul>`;
+    const idLine = id => ({
+      have: `<li>${icon('tick', 'yes')}${IDS[id].label}<span class="hidden"> (you have this)</span></li>`,
+      onArrival: `<li>${icon('alert')}<span class="split">${IDS[id].label} <span class="tag">On arrival</span></span></li>`,
+      missing: `<li>${icon('alert')}<span class="split">${IDS[id].label} <span class="tag need">Missing</span></span></li>`,
+      unsure: `<li>${icon(IDS[id].icon, 'doc')}${IDS[id].label}</li>`,
+    })[idStatus(id)];
+    const card = b => `
+      <li class="card">
+        <h2>${logo(b)}${b.full}</h2>
+        <dl>
+          <div><dt>Monthly fee</dt><dd><strong class="big">${b.fee}</strong>${b.feeNote}</dd></div>
+          <div><dt>Welcome offer</dt><dd><strong class="big${offerOpen(b) ? '' : ' missed'}">${b.offer.amount}</strong>Ends ${offerEnds(b)}
+            ${offerOpen(b) ? `<span class="tag yes">${icon('tick')}Still open</span>` : `<span class="tag no">${icon('cross')}Too late for you</span>`}</dd></div>
+          <div class="ids"><dt>ID you need</dt><dd><ul>${b.ids.map(idLine).join('')}</ul></dd></div>
+        </dl>
+        <details${wide.matches ? ' open' : ''}>
+          <summary>Perks and offer conditions<span class="hidden"> for ${b.full}</span></summary>
+          <h3>Perks</h3>${bullets(b.perks)}
+          <h3>To get the ${b.offer.amount}</h3>${bullets(conditions(b))}
+        </details>
+        <button class="button" type="button" data-choose="${b.id}">Choose ${b.name}</button>
+      </li>`;
     const title = fits.length ? `${fits.length} ${fits.length === 1 ? 'account fits' : 'accounts fit'} you` : 'You need a passport first';
     return {
       title,
@@ -132,18 +154,8 @@ const SCREENS = {
         <h1 tabindex="-1">${title}</h1>
         <p>You said: ${TIMES[time].summary}, ${PROGRAMS[program].summary}, ${have}. <a class="link" href="#check">Change answers</a></p>
         ${fits.length ? `
-        <div class="scroll"><table>
-          <caption>Example accounts, listed A to Z</caption>
-          <thead><tr>${fits.map(b => `<th scope="col">${logo(b)}${b.name}</th>`).join('')}</tr></thead>
-          ${row('Monthly fee', b => `<strong class="big">${b.fee}</strong>${b.feeNote}`)}
-          ${row('Perks', b => bullets(b.perks))}
-          ${row('Welcome offer', b => offerOpen(b)
-            ? `<strong class="big">${b.offer.amount}</strong><span class="tag yes">${icon('tick')}Still open</span>`
-            : `<strong class="big missed">${b.offer.amount}</strong><span class="tag no">${icon('cross')}Too late</span>`)}
-          ${row('To get the offer', b => bullets(conditions(b.offer)))}
-          ${row('ID you need', b => bullets(b.need.map(id => IDS[id].label)))}
-          <tbody class="choose"><tr>${fits.map(b => `<td><button class="button" type="button" data-choose="${b.id}" aria-label="Choose ${b.full}">Choose</button></td>`).join('')}</tr></tbody>
-        </table></div>` : `
+        <p class="hint">Example accounts and dates, listed A to Z</p>
+        <ul class="cards">${fits.map(card).join('')}</ul>` : `
         <p>None of these banks can open an account with the ID you chose. A passport is the one they all ask for.</p>
         <a class="button" href="#check">Change my answers</a>`}
         ${misses.length ? `
@@ -155,13 +167,16 @@ const SCREENS = {
 
   bring: () => {
     const bank = bankById(state.bank);
-    const { time, ids } = state.answers;
-    const status = id => {
-      if (ids.includes('unsure')) return '';
-      if (ids.includes(id)) return `<span class="tag yes">${icon('tick')}You have this</span>`;
-      if (id === 'permit' && time === 'notYet') return '<span class="tag">You get this when you arrive</span>';
-      return `<span class="tag need">${icon('alert')}You still need this</span>`;
-    };
+    const { ids } = state.answers;
+    const status = id => ({
+      have: `<span class="tag yes">${icon('tick')}You have this</span>`,
+      onArrival: '<span class="tag">You get this when you arrive</span>',
+      missing: `<span class="tag need">${icon('alert')}You still need this</span>`,
+      unsure: '',
+    })[idStatus(id)];
+    const toGet = bank.ids.filter(id => ['missing', 'onArrival'].includes(idStatus(id)));
+    const reminder = ids.includes('unsure') ? 'Not sure what you have?'
+      : toGet.length ? `Still needed: ${list(toGet.map(id => lower(IDS[id].label)))}.` : '';
     const item = (doc, tag) => `<li>${icon(doc.icon, 'doc')}<div><strong>${doc.label}</strong><p>${doc.note}</p>${tag}</div></li>`;
     return {
       title: 'What to bring',
@@ -172,13 +187,14 @@ const SCREENS = {
         <h1 tabindex="-1">What to bring</h1>
         <section class="docs yes" aria-labelledby="bring-title">
           <h2 id="bring-title">${icon('tick', 'badge')}Bring these</h2>
-          <ul>${bank.bring.map(id => item(IDS[id], status(id))).join('')}</ul>
+          <ul>${bank.ids.map(id => item(IDS[id], status(id))).join('')}</ul>
         </section>
         <section class="docs no" aria-labelledby="refused-title">
           <h2 id="refused-title">${icon('cross', 'badge')}Won’t be accepted</h2>
           <ul>${REFUSED.map(doc => item(doc, ids.includes(doc.id) ? `<span class="tag no">${icon('cross')}You have this, but it won’t work</span>` : '')).join('')}</ul>
         </section>
-        <a class="button" href="#details">Start sign-up</a>
+        ${reminder ? `<p class="reminder" id="reminder">${icon('alert', 'badge')}<span><strong>${reminder}</strong> You can sign up now, but have everything ready for your visit.</span></p>` : ''}
+        <a class="button" href="#details"${reminder ? ' aria-describedby="reminder"' : ''}>Start sign-up</a>
         <p class="small">These are example rules. Always check the ID list with the real bank.</p>
       </div>`,
     };
@@ -207,12 +223,12 @@ const SCREENS = {
     const bank = bankById(state.bank);
     const line = (term, value, to, what) => `<div><dt>${term}</dt><dd>${value}</dd>${to ? `<dd class="change"><a class="link" href="#${to}" aria-label="Change ${what}">Change</a></dd>` : ''}</div>`;
     return signUp('review', 'Check and send', `
-    <dl>
+    <dl class="answers">
       ${line('Bank', bank.full, 'accounts', 'bank')}
       ${line('Name', PERSON.name, 'details', 'name')}
       ${line('Email', PERSON.email, 'details', 'email')}
       ${line('Where to go', PLACES[state.place].label, 'visit', 'where to go')}
-      ${line('What to bring', list(bank.bring.map((id, i) => i ? lower(IDS[id].label) : IDS[id].label)))}
+      ${line('What to bring', list(bank.ids.map((id, i) => i ? lower(IDS[id].label) : IDS[id].label)))}
     </dl>`,
     'Send sign-up');
   },
@@ -225,11 +241,11 @@ const SCREENS = {
       <div class="pad done">
         ${icon('tick', 'badge')}
         <h1 tabindex="-1">You’re ready to go</h1>
-        <p>Take your ${list(bank.bring.map(id => lower(IDS[id].label)))} to the ${lower(PLACES[state.place].label)}.</p>
+        <p>Take your ${list(bank.ids.map(id => lower(IDS[id].label)))} to the ${lower(PLACES[state.place].label)}.</p>
         ${offerOpen(bank) ? `
         <section class="offer" aria-labelledby="offer-title">
           <h2 id="offer-title">Don’t miss your ${bank.offer.amount}</h2>
-          <ul>${conditions(bank.offer).map(c => `<li>${c}</li>`).join('')}</ul>
+          <ul class="dots">${conditions(bank).map(c => `<li>${c}</li>`).join('')}</ul>
         </section>` : ''}
         <button class="button" type="button" data-restart>Start again</button>
         <p class="small centre">This is the end of the prototype. Nothing was sent.</p>

@@ -12,11 +12,24 @@ const bankById = id => BANKS.find(b => b.id === id);
 
 /* Why an account doesn't fit, or '' if it does */
 function findProblem(bank) {
-  const { time, program, ids } = state.answers;
-  if (!bank.programs.includes(program)) return bank.programNote;
-  if (ids.includes('unsure')) return '';
-  const missing = bank.need.filter(id => !ids.includes(id) && !(id === 'permit' && time === 'notYet'));
-  return missing.length ? `You also need a ${missing.map(id => lower(IDS[id].label)).join(' and a ')}.` : '';
+  if (!bank.programs.includes(state.answers.program)) return bank.programNote;
+  const missing = bank.ids.filter(id => idStatus(id) === 'missing');
+  return missing.some(id => !IDS[id].getLater) ? `You still need a ${missing.map(id => lower(IDS[id].label)).join(' and a ')}.` : '';
+}
+
+/* Where the student stands with one piece of ID: 'have', 'onArrival', 'missing' or 'unsure' */
+function idStatus(id) {
+  const { time, ids } = state.answers;
+  if (ids.includes('unsure')) return 'unsure';
+  if (ids.includes(id)) return 'have';
+  return id === 'permit' && time === 'notYet' ? 'onArrival' : 'missing';
+}
+
+function offerEnds(bank) {
+  const today = new Date();
+  const lastDay = new Date(today.getFullYear(), today.getMonth() + bank.offer.ends + 1, 0);
+  const month = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][lastDay.getMonth()];
+  return `${month}\u00a0${lastDay.getDate()},\u00a0${lastDay.getFullYear()}`;
 }
 
 const offerOpen = bank => bank.offer.months === null || TIMES[state.answers.time].months < bank.offer.months;

@@ -14,10 +14,11 @@ const PROGRAMS = {
   exchange:   { label: 'Exchange or short course', summary: 'exchange or short course' },
 };
 
+/* getLater: a student without this still matches, and is reminded to get it */
 const IDS = {
   passport:    { label: 'Passport',                icon: 'passport', note: 'It must not be expired.' },
   permit:      { label: 'Study permit',            icon: 'permit',   note: 'The paper you get when you arrive in Canada.' },
-  letter:      { label: 'Letter from your school', icon: 'letter',   note: 'It shows your name and program. An acceptance letter is fine.' },
+  letter:      { label: 'Letter from your school', icon: 'letter',   note: 'It shows your name and program. An acceptance letter is fine.', getLater: true },
   studentCard: { label: 'Student card',            icon: 'card' },
 };
 
@@ -27,33 +28,34 @@ const REFUSED = [
   { id: 'expired',     label: 'Expired passport',     icon: 'expired',  note: 'Renew it before you go.' },
 ];
 
-/* need:   ID a student must have for the account to match
-   bring:  everything to take along
-   months: how long after arriving the offer stays open (null means no deadline) */
+/* ids:    everything the bank asks for. The comparison and "What to bring" both read this one list
+   months: how long after arriving a student can still get the offer (null means any time)
+   ends:   when the offer ends, in months from today. It lands on the last day of that month and
+           moves forward by itself, so the example dates never look out of date */
 const BANKS = [
   {
     id: 'aldermoor', name: 'Aldermoor', full: 'Aldermoor Bank',
     fee: '$0', feeNote: 'while you study',
     perks: ['Unlimited payments', 'Free transfers in Canada'],
-    offer: { amount: '$50', months: 12, task: 'Make 3 card payments in 60 days' },
+    offer: { amount: '$50', months: 12, ends: 3, task: 'Make 3 card payments in 60 days' },
     programs: ['university', 'language'], programNote: 'It doesn’t take exchange or short-course students.',
-    need: ['passport', 'permit'], bring: ['passport', 'permit', 'letter'],
+    ids: ['passport', 'permit', 'letter'],
   },
   {
     id: 'birchwick', name: 'Birchwick', full: 'Birchwick Bank',
     fee: '$0', feeNote: 'for 1 year, then\u00a0$6',
     perks: ['2 free transfers abroad a month', 'No-fee credit card'],
-    offer: { amount: '$150', months: 6, task: 'Pay 2 bills online in 90 days' },
+    offer: { amount: '$150', months: 6, ends: 2, task: 'Pay 2 bills online in 90 days' },
     programs: ['university', 'exchange'], programNote: 'It doesn’t take language students.',
-    need: ['passport', 'permit'], bring: ['passport', 'permit', 'letter'],
+    ids: ['passport', 'permit', 'letter'],
   },
   {
     id: 'cedarloft', name: 'Cedarloft', full: 'Cedarloft Credit Union',
     fee: '$3', feeNote: 'every month',
     perks: ['Cash machines on campus', 'Cash back on transit'],
-    offer: { amount: '$20', months: null, task: 'Keep $100 in it for 30 days' },
+    offer: { amount: '$20', months: null, ends: 6, task: 'Keep $100 in it for 30 days' },
     programs: ['university', 'language', 'exchange'], programNote: '',
-    need: ['passport'], bring: ['passport', 'letter'],
+    ids: ['passport', 'letter'],
   },
 ];
 

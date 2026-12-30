@@ -101,32 +101,45 @@ legend + * { clear: both; }
 .option:has(:focus-visible) { outline: 3px solid var(--ink); outline-offset: 3px; }
 .option input:focus-visible { outline: none; }
 .wrong .option { border-color: var(--no); }
-.heads-up p { display: flex; align-items: flex-start; gap: 10px; padding: 14px 12px; border-radius: var(--round); background: var(--sign); }
-.heads-up strong { display: block; }
+.heads-up p, .reminder { display: flex; align-items: flex-start; gap: 10px; padding: 14px 12px; border-radius: var(--round); background: var(--sign); }
+.heads-up strong, .reminder strong { display: block; }
 
 /* ---------- 3. Matching accounts ---------- */
-.scroll { margin: 0 -8px; padding: 0 8px 8px; overflow-x: auto; } /* only scrolls when text is enlarged */
-table { width: 100%; min-width: 18rem; border-collapse: collapse; table-layout: fixed; font-size: .9375rem; line-height: 1.35; }
-caption { padding-bottom: 10px; color: var(--muted); text-align: left; }
-thead th { padding: 12px 4px 10px 8px; background: var(--sign); font-size: 1rem; font-weight: 750; text-align: left; }
-thead th:first-child { border-radius: var(--round) 0 0 0; } thead th:last-child { border-radius: 0 var(--round) 0 0; }
-thead th:only-child { border-radius: var(--round) var(--round) 0 0; }
-thead .logo { display: block; margin-bottom: 6px; }
-tbody th { padding: 14px 8px 6px; font-size: 1rem; font-weight: 750; text-align: left; }
-tbody + tbody:not(.choose) { border-top: 1px solid var(--line); }
-td { padding: 0 4px 14px 8px; vertical-align: top; }
-.big { display: block; font-size: 1.625rem; font-weight: 800; line-height: 1.1; letter-spacing: -.02em; }
+.cards { display: grid; gap: 20px; font-size: 1.125rem; }
+.card { display: grid; gap: 16px; padding: 0 16px 16px; border: 2px solid var(--ink); border-radius: var(--round); }
+.card h2 { display: flex; align-items: center; gap: 12px; margin: 0 -16px; padding: 12px 16px; border-radius: calc(var(--round) - 2px) calc(var(--round) - 2px) 0 0; background: var(--sign); font-size: 1.375rem; }
+.card dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.25rem), 1fr)); gap: 16px 12px; align-content: start; }
+.card dt { font-weight: 700; }
+.ids { grid-column: 1 / -1; }
+.ids li { display: flex; align-items: flex-start; gap: 8px; margin-top: 6px; }
+.split { flex: 1; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 8px; }
+.ids .icon { stroke-width: 2.6; }
+.ids .icon.yes { color: var(--yes); }
+.ids .icon.doc { stroke-width: 1.8; }
+.ids .tag { margin: 0; padding-left: 8px; }
+details { border-block: 1px solid var(--line); }
+summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; font-weight: 650; list-style: none; cursor: pointer; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: ""; flex: none; width: 10px; height: 10px; margin: -4px 5px 0; border: solid var(--ink); border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
+[open] > summary::after { margin-top: 6px; transform: rotate(225deg); }
+details h3 { margin: 4px 0 0; font-size: 1.125rem; font-weight: 700; }
+details ul { margin-bottom: 14px; }
+.dots li { position: relative; margin-top: 6px; padding-left: 20px; }
+.dots li::before { content: ""; position: absolute; left: 2px; top: .5em; width: 8px; height: 8px; border-radius: 50%; background: var(--ink); }
+@media (min-width: 900px) { /* side by side, with each part lined up across the banks */
+  .app:has([data-name=accounts]) { max-width: 1144px; }
+  .cards { grid-auto-flow: column; grid-auto-columns: minmax(0, 360px); grid-template-rows: repeat(4, auto); gap: 0 16px; }
+  .card { grid-row: span 4; grid-template-rows: subgrid; row-gap: 16px; }
+  [data-name=accounts] .pad > .button { max-width: 360px; }
+}
+.big { display: block; font-size: 2rem; font-weight: 800; line-height: 1.15; letter-spacing: -.02em; }
 .missed { color: var(--muted); text-decoration: line-through; text-decoration-thickness: 2px; }
-td li + li { margin-top: 6px; }
-.choose td { padding: 2px 3px 0; }
-.choose td:first-child { padding-left: 0; } .choose td:last-child { padding-right: 0; }
-.choose .button { min-height: 52px; padding-inline: 4px; font-size: 1.0625rem; }
 .tag { display: inline-flex; align-items: center; gap: 4px; margin-top: 6px; padding: 3px 8px 3px 6px; border-radius: 6px; background: #ECEDF0; font-size: .9375rem; font-weight: 650; line-height: 1.25; }
 .tag .icon { width: 16px; height: 16px; stroke-width: 3; }
 .tag.yes { background: var(--yes-pale); color: var(--yes); }
 .tag.no { background: var(--no-pale); color: var(--no); }
 .tag.need { background: var(--sign-pale); }
-td .tag { padding-inline: 5px 6px; font-size: .875rem; }
+.card .tag { font-size: 1rem; }
 .pad > h2 { margin-top: 12px; }
 .misses { display: grid; gap: 14px; }
 .misses li { display: flex; gap: 12px; }
@@ -157,11 +170,12 @@ td .tag { padding-inline: 5px 6px; font-size: .875rem; }
 .field { display: grid; gap: 6px; }
 .field label { font-weight: 650; }
 .field input { width: 100%; min-height: 54px; padding: 8px 14px; border: 1px dashed var(--edge); border-radius: var(--round); background: #F8F8F7; }
-dl { border-top: 1px solid var(--line); }
-dl > div { display: grid; grid-template-columns: 1fr auto; gap: 0 16px; padding: 12px 0; border-bottom: 1px solid var(--line); }
-dt { grid-column: 1; color: var(--muted); font-size: .9375rem; }
-dd { grid-column: 1; font-weight: 600; }
-.change { grid-area: 1 / 2 / 3; align-self: center; }
+dl { margin: 0; }
+.answers { border-top: 1px solid var(--line); }
+.answers > div { display: grid; grid-template-columns: 1fr auto; gap: 0 16px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.answers dt { grid-column: 1; color: var(--muted); font-size: .9375rem; }
+.answers dd { grid-column: 1; font-weight: 600; }
+.answers .change { grid-area: 1 / 2 / 3; align-self: center; }
 .change a { display: inline-block; padding: 11px 0; }
 #sign-up-form .button.second { margin-top: -4px; }
 
@@ -173,8 +187,6 @@ dialog h2 { font-size: 1.5rem; font-weight: 800; }
 .done { padding-top: 40px; }
 .done > .badge { width: 64px; height: 64px; padding: 12px; background: var(--yes); }
 .offer { padding: 16px; border-radius: var(--round); background: var(--sign); }
-.offer li { margin-top: 8px; padding-left: 20px; position: relative; }
-.offer li::before { content: ""; position: absolute; left: 2px; top: .5em; width: 8px; height: 8px; border-radius: 50%; background: var(--ink); }
 
 @media (forced-colors: active) {
   .option:has(:checked) { outline: 2px solid Highlight; }
