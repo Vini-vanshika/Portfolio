@@ -4,25 +4,40 @@ A clickable, mobile-first prototype that helps newcomer international students c
 
 - `index.html`: the colour version
 - `wireframes.html`: the same screens in greyscale, also clickable
-- `examples.js`: the made-up banks, fees, offers and ID rules. Edit the wording and numbers here
+- `examples.js`: the made-up banks, fees, offers, ID rules, credit cards and branches. Edit names and numbers here
+- `answers.js`: the AI helper's prepared answers
+- `pictures.js`: the illustrations, icons and bank symbols
 - `screens.js`: the content and layout of each screen
-- `app.js`: moving between screens and matching accounts to answers
+- `app.js`: moving between screens, matching accounts and the small interactions
 - `style.css`, `wireframe.css`: the two looks
-- `screenshots/`: every screen in both versions, plus one overview image of each
+- `screenshots/`: every screen in both versions, plus two overview images of each
 
-To open one screen directly, add its name to the address, such as `index.html#accounts`. The names are `start`, `check`, `accounts`, `bring`, `details`, `visit`, `review` and `done`. Screens opened this way use sample answers.
+To open one screen directly, add its name to the address, such as `index.html#accounts`.
+
+- Finding and opening an account: `home`, `check`, `accounts`, `bring`, `details`, `visit`, `review`, `done`
+- Credit cards: `cards`, `card-compare`
+- Branches: `nearby`
+- Chat: `chat`, `helper`, `book`, `booked`, `bank-page`
 
 ## What came from the interviews
 
 | Finding | In the prototype |
 | --- | --- |
-| Banks were hard to compare | Each bank has a card with the fee, offer and ID in the same place. Perks and offer conditions open underneath, and the cards sit side by side on wide screens |
+| Banks were hard to compare | Each bank has a card with the fee, offer and ID in the same place. Perks and offer conditions open underneath |
 | Sign-up offers were missed | Each offer shows an example end date, whether it's still open to the student, and what they must do to get it |
-| Accepted ID was unclear, and a student card didn't work | "Won't be accepted" gets as much space as "Bring these", and choosing only a student card shows a warning. The cards and "What to bring" read the same ID list, and a reminder names anything still missing |
+| Accepted ID was unclear, and a student card didn't work | The home screen says a student card won't open an account. "Won't be accepted" gets as much space as "Bring these". The bank cards and "What to bring" read the same ID list, and a reminder names anything still missing |
 | Students wanted this early | "Not there yet" is an answer, and an airport desk is one of the places to go |
+
+Credit cards, Nearby, the AI helper and Book a chat were added after the interviews, so they still need testing with students.
 
 ## Example content only
 
-Every bank, fee, offer and ID rule is made up. The sign-up fields are filled with a sample person and locked. Nothing is stored or sent, and a refresh clears everything.
+- **Banks:** MPL, NLB, LKS and PNE are made up, and so are their fees, offers, cards, branches and ID rules. Some of the names are close to real institutions, so check them before using this outside a case study.
+- **Postal code:** it's checked for the right format, then cleared. It isn't stored or sent, and every code shows the same example branches.
+- **AI helper:** it isn't a live AI. It picks from the prepared answers, and sends people to the bank when it has no match. Messages that look like personal details are removed.
+- **Booking:** the demo sends nothing. The "booking page" links open an example page, because these banks have no real one.
+- **Sign-up:** the fields are filled with a sample person and locked.
 
-Font: Overpass, SIL Open Font License (`fonts/OFL-Overpass.txt`).
+Nothing is stored or sent, and a refresh clears everything.
+
+Fonts: Gabarito and Figtree, SIL Open Font License (`fonts/OFL-Gabarito.txt`, `fonts/OFL-Figtree.txt`).

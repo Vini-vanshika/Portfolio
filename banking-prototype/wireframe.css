@@ -1,26 +1,38 @@
 /* Loaded after style.css by wireframes.html. Same screens and layout, with greys only,
-   square corners, and crossed boxes where pictures and logos go. */
+   square corners, and crossed boxes where pictures, icons and bank symbols go. */
 .wireframe {
-  --ink: #2E2E2E; --muted: #575757; --edge: #7A7A7A; --line: #CFCFCF;
-  --ground: #E6E6E6; --sign: #DEDEDE; --sign-pale: #EDEDED;
-  --yes: #5A5A5A; --yes-pale: #EDEDED; --no: #2E2E2E; --no-pale: #EDEDED;
-  --round: 2px;
+  --navy: #2E2E2E; --blue: #4A4A4A; --sky: #E2E2E2; --sky-soft: #EDEDED; --ground: #F6F6F6;
+  --muted: #575757; --edge: #7A7A7A; --line: #D2D2D2;
+  --warm: #C4C4C4; --warm-soft: #E4E4E4; --warm-deep: #2E2E2E;
+  --round: 4px; --shadow: 0 0 0 1px #B4B4B4;
   --x: linear-gradient(to top right, transparent calc(50% - .8px), var(--edge) calc(50% - .8px) calc(50% + .8px), transparent calc(50% + .8px)),
        linear-gradient(to bottom right, transparent calc(50% - .8px), var(--edge) calc(50% - .8px) calc(50% + .8px), transparent calc(50% + .8px));
 }
-.wireframe .strip { background: #3A3A3A; }
-.wireframe .button:not(.second) { border-color: #4A4A4A; background: #4A4A4A; }
-.wireframe .notice, .wireframe .tag:not(.yes, .no, .need) { background: #EDEDED; }
-.wireframe .field input { background: #F7F7F7; }
-.wireframe dialog { border-radius: 4px; }
-.wireframe dialog::backdrop { background: rgb(40 40 40 / .6); }
-.wireframe .tag { border: 1px solid var(--edge); border-radius: 2px; background: #fff; color: var(--ink); }
-.wireframe .option input:checked::before { background: #fff; }
-.wireframe .option input[type=checkbox] { border-radius: 2px; }
+.wireframe body { background: #DADADA; }
+.wireframe .hero { background: #DEDEDE; }
+.wireframe .hellos, .wireframe .link, .wireframe .button.second, .wireframe .tag.yes, .wireframe .asks button { color: var(--navy); }
+.wireframe .button:hover { border-color: #333; background: #333; } .wireframe .button.second:hover { background: var(--sky-soft); }
+.wireframe .button.pick[aria-pressed=true], .wireframe .button.pick[aria-pressed=true]:hover { background: var(--navy); color: #fff; }
+.wireframe .switch { background: #DADADA; }
+.wireframe .map { background: #F4F4F4; }
+.wireframe .steps li::before { background: #CFCFCF; } .wireframe .steps .past::before { background: #2E2E2E; } .wireframe .steps .now::before { background: #7A7A7A; }
+.wireframe .field input { border-color: #A8A8A8; }
+.wireframe .docs { background: #5A5A5A; } .wireframe .docs.no { background: #2E2E2E; } .wireframe .docs.no h2 { color: #fff; }
+.wireframe .tabs { box-shadow: 0 -1px 0 #B4B4B4; }
+.wireframe .switch [aria-current], .wireframe .pin { box-shadow: 0 0 0 1px #8A8A8A; }
+.wireframe dialog::backdrop { background: rgb(40 40 40 / .55); }
+.wireframe .plastic, .wireframe .tray .button { box-shadow: none; }
+.wireframe :is(.button, .option, .notice, .reminder, .heads-up p, .sheet, .tabs, .tabs a, .switch, .switch a, .fee, .offer, .credit dl > div, .docs, .docs ul, .links, .map, .picture, .plastic, .said, .asks button, .search input, .field input, dialog, .pin, .bubble, .tray p, .tiles .icon) { border-radius: 4px; }
 
-/* Pictures and logos become crossed boxes */
-.wireframe .logo, .wireframe .doc { border: 1.5px solid var(--edge); background: var(--x), #fff; }
-.wireframe .logo > *, .wireframe .doc > * { display: none; }
-.wireframe .picture { min-height: 230px; margin: 8px 0 12px; border: 1.5px solid var(--edge); background: var(--x), #F4F4F4; }
-.wireframe .art { display: none; }
-.wireframe .picture::after { content: "Picture: accepted and refused ID"; padding: 6px 12px; background: #F4F4F4; font-weight: 600; text-align: center; }
+/* Pictures, icons and symbols become crossed boxes */
+.wireframe .mark, .wireframe .doc, .wireframe .tiles .icon, .wireframe .bubble { border: 1.5px solid var(--edge); border-radius: 3px; background: var(--x), #fff; }
+.wireframe .mark svg, .wireframe .doc > *, .wireframe .tiles .icon > *, .wireframe .bubble > *, .wireframe .art { display: none; }
+.wireframe .picture { display: grid; place-items: center; min-height: 170px; border: 1.5px solid var(--edge); background: var(--x), #F4F4F4; }
+.wireframe .picture::after { content: attr(data-label); padding: 4px 12px; background: #F4F4F4; font-weight: 600; text-align: center; }
+.wireframe .arrival { min-height: 230px; margin: 4px 0 44px; }
+.wireframe .papers { min-height: 72px; } .wireframe .papers::after, .wireframe .face::after { display: none; }
+.wireframe .face { min-height: 0; border-radius: 50%; }
+.wireframe .map .picture { height: 100%; } .wireframe .map .picture::after { align-self: end; margin-bottom: 60px; }
+.wireframe .plastic { border: 1.5px solid var(--edge); background: #6A6A6A; } .wireframe .plastic::before { display: none; }
+.wireframe .plastic .mark.small { width: 22px; height: 22px; background: var(--x), #fff; }
+.wireframe .docs.no .doc { background: var(--x), #fff; } .wireframe .plastic i { background: #C4C4C4; }
