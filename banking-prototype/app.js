@@ -1,5 +1,5 @@
 /* Moves between screens and works out which accounts match.
-   Everything lives in `state` below. Nothing is stored or sent, and a refresh clears it. */
+   Everything lives in `state` below. None of it is stored or sent, and a refresh clears it. */
 
 const emptyState = () => ({
   answers: { time: '', program: '', ids: [] }, bank: '', place: '', saved: null, // finding and opening an account
@@ -75,10 +75,12 @@ function show(moveFocus) {
   tabBar.hidden = name in STEPS; // sign-up has its own Back and Save for later
   document.title = `${title} (prototype)`;
   if (dialog.open) dialog.close();
+  if (tour.open) tour.close();
   if (moveFocus) {
     scrollTo(0, 0);
     screen.querySelector('h1').focus({ preventScroll: true });
   }
+  if (name === 'home' && !tourShown) startTour();
 }
 const go = name => { location.hash = name; };
 
@@ -160,6 +162,7 @@ screen.addEventListener('click', ({ target }) => {
   if (dataset.branch) chooseBranch(button);
   if (dataset.ask) ask(ANSWERS[dataset.ask]);
   if ('examplePostal' in dataset) { document.getElementById('postal').value = 'A1A 1A1'; findBranches(); }
+  if ('replayTour' in dataset) startTour();
   if ('restart' in dataset) { state = emptyState(); go('home'); }
   if ('save' in dataset) {
     state.saved = { step: button.form.dataset.step, bank: state.bank };

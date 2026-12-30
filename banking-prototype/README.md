@@ -8,9 +8,10 @@ A clickable, mobile-first prototype that helps newcomer international students c
 - `answers.js`: the AI helper's prepared answers
 - `pictures.js`: the illustrations, icons and bank symbols
 - `screens.js`: the content and layout of each screen
+- `tour.js`: the 4-step tour for first-time visitors
 - `app.js`: moving between screens, matching accounts and the small interactions
 - `style.css`, `wireframe.css`: the two looks
-- `screenshots/`: every screen in both versions, plus two overview images of each
+- `screenshots/`: every screen in both versions, plus three overview images of each
 
 To open one screen directly, add its name to the address, such as `index.html#accounts`.
 
@@ -38,6 +39,6 @@ Credit cards, Nearby, the AI helper and Book a chat were added after the intervi
 - **Booking:** the demo sends nothing. The "booking page" links open an example page, because these banks have no real one.
 - **Sign-up:** the fields are filled with a sample person and locked.
 
-Nothing is stored or sent, and a refresh clears everything.
+The browser remembers one thing: that the tour has been shown, so it only opens on the first visit. "Replay tour" on Home opens it again. Nothing else is stored, nothing is sent, and a refresh clears everything.
 
 Fonts: Gabarito and Figtree, SIL Open Font License (`fonts/OFL-Gabarito.txt`, `fonts/OFL-Figtree.txt`).

@@ -24,11 +24,16 @@
 .wireframe .plastic, .wireframe .tray .button { box-shadow: none; }
 .wireframe :is(.button, .option, .notice, .reminder, .heads-up p, .sheet, .tabs, .tabs a, .switch, .switch a, .fee, .offer, .credit dl > div, .docs, .docs ul, .links, .map, .picture, .plastic, .said, .asks button, .search input, .field input, dialog, .pin, .bubble, .tray p, .tiles .icon) { border-radius: 4px; }
 
+.wireframe .tour::backdrop { background: none; }
+.wireframe .spot { box-shadow: 0 0 0 200vmax rgb(40 40 40 / .42); }
+.wireframe .tooltip { box-shadow: 0 0 0 1px #8A8A8A; }
+.wireframe :is(.spot, .tooltip) { border-radius: 4px; }
+
 /* Pictures, icons and symbols become crossed boxes */
 .wireframe .mark, .wireframe .doc, .wireframe .tiles .icon, .wireframe .bubble { border: 1.5px solid var(--edge); border-radius: 3px; background: var(--x), #fff; }
 .wireframe .mark svg, .wireframe .doc > *, .wireframe .tiles .icon > *, .wireframe .bubble > *, .wireframe .art { display: none; }
 .wireframe .picture { display: grid; place-items: center; min-height: 170px; border: 1.5px solid var(--edge); background: var(--x), #F4F4F4; }
-.wireframe .picture::after { content: attr(data-label); padding: 4px 12px; background: #F4F4F4; font-weight: 600; text-align: center; }
+.wireframe .picture::after { content: attr(data-label); padding: 4px 12px; background: #F4F4F4; text-align: center; }
 .wireframe .arrival { min-height: 230px; margin: 4px 0 44px; }
 .wireframe .papers { min-height: 72px; } .wireframe .papers::after, .wireframe .face::after { display: none; }
 .wireframe .face { min-height: 0; border-radius: 50%; }

@@ -66,6 +66,7 @@ const SCREENS = {
         <li><a href="#helper">${icon('chat')}Ask the helper</a></li>
         <li><a href="#book">${icon('calendar')}Book a chat</a></li>
       </ul>
+      <button class="link replay" type="button" data-replay-tour>Replay tour</button>
     </div>`,
   }),
 

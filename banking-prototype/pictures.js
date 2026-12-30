@@ -125,7 +125,7 @@ const PICTURES = {
     ${tree(262, 170, .62, '#6E9BE8')}${tree(286, 172, .8, '#4C86EA')}${tree(18, 92, .6, '#6E9BE8')}
     <path transform="translate(306 84) rotate(20) scale(.8)" fill="#17327A" d="M2 14l26-3 10-11h7l-5 11 12-1c5 0 8 2 8 4s-3 4-8 4l-12-1 5 11h-7L28 18 4 20z"/>
     <g transform="translate(222 290)"><path d="M-22 0h44l-7 13h-30z" fill="#17327A"/><path d="M-2-4v-28l19 24z" fill="#fff"/></g>
-    <g transform="translate(134 126)"><circle r="17" fill="#FF9166" opacity=".35"/><circle r="9" fill="#E8743F" stroke="#fff" stroke-width="3.5"/><text y="31" text-anchor="middle" font-size="15" font-weight="700" fill="#12244F" stroke="#E3EEFD" stroke-width="5" stroke-linejoin="round" paint-order="stroke" font-family="Figtree, sans-serif">You</text></g>
+    <g transform="translate(134 126)"><circle r="17" fill="#FF9166" opacity=".35"/><circle r="9" fill="#E8743F" stroke="#fff" stroke-width="3.5"/><text y="31" text-anchor="middle" font-size="15" font-weight="500" fill="#12244F" stroke="#E3EEFD" stroke-width="5" stroke-linejoin="round" paint-order="stroke" font-family="Figtree, sans-serif">You</text></g>
   </svg>`,
 
   face: `
