@@ -228,6 +228,8 @@ td .big { font-size: 1.625rem; }
 .docs li .tag { margin-top: 8px; }
 .docs .doc { width: 46px; height: 46px; border-radius: 15px; }
 .docs.no .doc { background: var(--warm-soft); color: var(--warm-deep); }
+.meanings { display: grid; gap: 4px; margin-top: -8px; padding: 0 6px; }
+.meanings strong { color: var(--navy); }
 
 /* ---------- Sign-up ---------- */
 .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; color: var(--muted); font-size: .9375rem; }
@@ -337,6 +339,9 @@ dialog h2 { font-size: 1.75rem; }
 .tooltip-buttons .button { width: auto; min-height: 48px; padding: 6px 18px; border-radius: 16px; font-size: 1.0625rem; }
 .tooltip-buttons :disabled { opacity: .4; cursor: default; }
 
+@media (min-width: 768px) and (min-height: 500px) { /* tablets and laptops show the whole welcome picture */
+  .arrival .art { height: auto; }
+}
 @media (min-width: 900px) { /* two cards side by side, with each part lined up */
   .app:has([data-name=accounts], [data-name=cards]) { max-width: 860px; }
   .cards { grid-template-columns: 1fr 1fr; align-items: start; }

@@ -239,7 +239,7 @@ function chooseBranch(button) {
 
 /* ---------- The helper ---------- */
 
-const askBank = [['#book', 'Book a chat, or find the bank’s own page']];
+const askBank = [['#book', 'Book a chat']];
 
 function reply(question, answer) {
   state.thread.push({ from: 'you', text: question }, answer);

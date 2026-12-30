@@ -165,6 +165,11 @@ const SCREENS = {
       missing: `<span class="tag no">${icon('alert')}You still need this</span>`,
       unsure: '',
     })[idStatus(id)];
+    const meanings = [
+      ['have', 'You have this', 'bring the original.'],
+      ['onArrival', 'You get this when you arrive', 'you don’t need it yet.'],
+      ['missing', 'You still need this', 'get it before your visit.'],
+    ].filter(([name]) => bank.ids.some(id => idStatus(id) === name)); // only the ones on this screen
     const toGet = bank.ids.filter(id => ['missing', 'onArrival'].includes(idStatus(id)));
     const reminder = idStatus('passport') === 'unsure' ? 'Not sure what you have?'
       : toGet.length ? `Still needed: ${list(toGet.map(id => lower(IDS[id].label)))}.` : '';
@@ -180,6 +185,7 @@ const SCREENS = {
           <h2 id="bring-title">${icon('tick', 'badge')}Bring these</h2>
           <ul>${bank.ids.map(id => item(IDS[id], status(id))).join('')}</ul>
         </section>
+        ${meanings.length ? `<ul class="hint meanings">${meanings.map(([, label, meaning]) => `<li><strong>${label}:</strong> ${meaning}</li>`).join('')}</ul>` : ''}
         <section class="docs no" aria-labelledby="refused-title">
           <h2 id="refused-title">${icon('cross', 'badge')}Won’t be accepted</h2>
           <ul>${REFUSED.map(doc => item(doc, ids.includes(doc.id) ? `<span class="tag no">${icon('cross')}Yours won’t work here</span>` : '')).join('')}</ul>
@@ -216,8 +222,9 @@ const SCREENS = {
       ${line('Email', PERSON.email, 'details', 'email')}
       ${line('Where to go', PLACES[state.place].label, 'visit', 'where to go')}
       ${line('What to bring', list(bank.ids.map((id, i) => i ? lower(IDS[id].label) : IDS[id].label)))}
-    </dl>`,
-    'Send sign-up');
+    </dl>
+    <p class="hint centre">Nothing will be sent</p>`,
+    'Finish demo');
   },
 
   done: () => {
@@ -347,15 +354,12 @@ const SCREENS = {
       html: `
       ${back('chat')}
       <form class="pad" id="book-form" novalidate>
-        <div class="intro"><h1 tabindex="-1">Book a chat</h1><p class="notice"><strong>This is a demo booking.</strong> It sends nothing and asks for no personal details. To book for real, use the bank’s own page.</p></div>
+        <div class="intro"><h1 tabindex="-1">Book a chat</h1><p class="notice"><strong>This is a demo booking.</strong> It sends nothing and asks for no personal details.</p></div>
         ${question('q-bank', 'Which bank?', `<div class="pairs">${choices('radio', 'bank', Object.fromEntries(BANKS.map(b => [b.id, b])), bank, b => `${mark(b, 'small')}<span>${b.code}</span>`)}</div>`)}
         ${question('q-topic', 'What would you like to talk about?', choices('radio', 'topic', TOPICS, topic, o => `<span>${o}</span>`))}
         ${question('q-day', 'Which day?', `<div class="pairs">${choices('radio', 'day', byKey(nextDays()), day, o => `<span>${o}</span>`)}</div>`)}
         ${question('q-hour', 'What time?', `<div class="pairs three">${choices('radio', 'hour', byKey(HOURS), hour, o => `<span>${o}</span>`)}</div>`)}
         <button class="button" type="submit">Book demo chat</button>
-        <h2>Book for real</h2>
-        <p class="hint">In the finished service, these open each bank’s official booking page.</p>
-        ${bankPages(BANKS)}
       </form>`,
     };
   },
