@@ -46,10 +46,6 @@ const keepButton = (kind, id, name, label = 'Save') => {
 };
 const cardName = card => `${bankById(card.bank).code} ${card.name}`;
 
-/* Links to each bank's own booking page. The banks are made up, so these open an example page */
-const bankPages = banks => `
-  <ul class="links">${banks.map(b => `<li><a href="#bank-page" data-page="${b.id}">${mark(b, 'small')}<span><strong>${b.code} booking page</strong>Example link</span>${icon('next')}</a></li>`).join('')}</ul>`;
-
 const SCREENS = {
 
   /* ---------- Home ---------- */
@@ -382,24 +378,6 @@ const SCREENS = {
         </div>
         <p class="notice"><strong>Nothing was sent.</strong> No one will call you, because this is only a prototype.</p>
         <a class="button" href="#appointments">See my appointments</a>
-        <h2>Book for real</h2>
-        ${bankPages([b])}
-      </div>`,
-    };
-  },
-
-  'bank-page': () => {
-    const b = bankById(state.page || BANKS[0].id);
-    return {
-      title: `${b.code} booking page`,
-      html: `
-      ${back('book')}
-      <div class="pad">
-        ${bankLine(b, example)}
-        <h1 tabindex="-1">${b.code}’s own page would open here</h1>
-        <p>${b.code} is a made-up bank, so there’s no real page to visit. In the finished service, this link opens the bank’s official booking page.</p>
-        <p class="notice"><strong>Stay safe.</strong> Check the web address before you share anything, and never give your PIN or password.</p>
-        <a class="button" href="#book">Back to booking</a>
       </div>`,
     };
   },
@@ -506,7 +484,7 @@ const TABS = [
   { to: 'home',     label: 'Home',    icon: 'home',    screens: ['home', 'check', 'done'] },
   { to: 'accounts', label: 'Compare', icon: 'compare', screens: ['accounts', 'bring', 'cards', 'card-compare'] },
   { to: 'nearby',   label: 'Nearby',  icon: 'pin',     screens: ['nearby'] },
-  { to: 'chat',     label: 'Chat',    icon: 'chat',    screens: ['chat', 'helper', 'book', 'booked', 'bank-page'] },
+  { to: 'chat',     label: 'Chat',    icon: 'chat',    screens: ['chat', 'helper', 'book', 'booked'] },
   { to: 'profile',  label: 'Profile', icon: 'person',  screens: Object.keys(PROFILE_SCREENS) },
 ];
 const tabs = name => TABS.map(t => `<a href="#${t.to}"${t.screens.includes(name) ? ` aria-current="${t.to === name ? 'page' : 'true'}"` : ''}>${icon(t.icon)}${t.label}</a>`).join('');

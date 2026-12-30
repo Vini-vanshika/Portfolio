@@ -5,7 +5,7 @@ const emptyState = () => ({
   answers: { time: '', program: '', ids: [] }, bank: '', place: '', saved: null, // finding and opening an account
   group: 'all', picks: [],                                   // credit cards: the filter, and up to 2 to compare
   searched: false, branch: '',                               // nearby: the postal code itself is never kept
-  booking: { bank: '', topic: '', day: '', hour: '' }, page: '',
+  booking: { bank: '', topic: '', day: '', hour: '' },
   thread: [], subject: 'ID',                                 // the helper
   user: '', bookings: [], latest: '', moving: '',            // profile: who is using it, their demo chats, the newest and the one being moved
   saves: { accounts: [], cards: [], pairs: [] }, look: '',   // what they saved, and a saved card to scroll to
@@ -166,7 +166,6 @@ screen.addEventListener('click', ({ target }) => {
   const link = target.closest('a');
   if (link) {
     if (link.matches('.resume')) state.bank = state.saved.bank; // the saved bank, even if another was chosen since
-    if (link.dataset.page) state.page = link.dataset.page;
     if (link.dataset.book) state.booking.bank = link.dataset.book;
     if (link.dataset.bank) state.bank = link.dataset.bank;
     if (link.dataset.pair) state.picks = link.dataset.pair.split('+');

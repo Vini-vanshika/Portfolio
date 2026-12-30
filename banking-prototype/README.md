@@ -19,7 +19,7 @@ To open one screen directly, add its name to the address, such as `index.html#ac
 - Finding and opening an account: `home`, `check`, `accounts`, `bring`, `details`, `visit`, `review`, `done`
 - Credit cards: `cards`, `card-compare`
 - Branches: `nearby`
-- Chat: `chat`, `helper`, `book`, `booked`, `bank-page`
+- Chat: `chat`, `helper`, `book`, `booked`
 - Profile: `login`, `profile`, `appointments`, `reschedule`, `saved-items`, `checklist`, `profile-settings`. These show the demo login until someone picks Sam or guest
 
 ## What came from the interviews
@@ -38,7 +38,7 @@ Credit cards, Nearby, the AI helper, Book a chat and Profile were added after th
 - **Banks:** MPL, NLB, LKS and PNE are made up, and so are their fees, offers, cards, branches and ID rules. Some of the names are close to real institutions, so check them before using this outside a case study.
 - **Postal code:** it's checked for the right format, then cleared. It isn't stored or sent, and every code shows the same example branches.
 - **AI helper:** it isn't a live AI. It picks from the prepared answers, and sends people to the bank when it has no match. Messages that look like personal details are removed.
-- **Booking:** the demo sends nothing. The "booking page" links open an example page, because these banks have no real one.
+- **Booking:** the demo sends nothing.
 - **Profile:** the login is two buttons, with no password or email. Appointments, saved items and the checklist last only until the page is closed or refreshed.
 - **Sign-up:** the fields are filled with a sample person and locked.
 
