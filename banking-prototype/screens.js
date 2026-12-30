@@ -36,6 +36,16 @@ const compareSwitch = now => `
     <a href="#cards"${now === 'cards' ? ' aria-current="page"' : ''}>Credit cards</a>
   </nav>`;
 
+/* The unfinished sign-up, if there is one */
+const resumeCard = () => state.saved ? `<a class="resume" href="#${state.saved.step}">${mark(bankById(state.saved.bank))}<span><strong>Continue your sign-up</strong>${bankById(state.saved.bank).code}, step ${stepNumber(state.saved.step)} of 3</span>${icon('next')}</a>` : '';
+
+/* Saves an account, card or pair of cards to the profile, or takes it out again */
+const keepButton = (kind, id, name, label = 'Save') => {
+  const kept = state.saves[kind].includes(id);
+  return `<button class="button second keep" type="button" data-keep="${kind}:${id}" data-label="${label}" aria-pressed="${kept}">${icon('bookmark')}<span>${kept ? 'Saved' : label}</span><span class="hidden"> ${name}</span></button>`;
+};
+const cardName = card => `${bankById(card.bank).code} ${card.name}`;
+
 /* Links to each bank's own booking page. The banks are made up, so these open an example page */
 const bankPages = banks => `
   <ul class="links">${banks.map(b => `<li><a href="#bank-page" data-page="${b.id}">${mark(b, 'small')}<span><strong>${b.code} booking page</strong>Example link</span>${icon('next')}</a></li>`).join('')}</ul>`;
@@ -54,7 +64,7 @@ const SCREENS = {
       ${picture('arrival', 'Picture: welcome')}
     </div>
     <div class="sheet">
-      ${state.saved ? `<a class="resume" href="#${state.saved.step}">${mark(bankById(state.saved.bank))}<span><strong>Continue your sign-up</strong>${bankById(state.saved.bank).code}, step ${stepNumber(state.saved.step)} of 3</span>${icon('next')}</a>` : ''}
+      ${resumeCard()}
       <a class="button" href="#check">Check what I need</a>
       <p class="hint centre">3 questions. You can do this before you fly.</p>
       <h2>Good to know</h2>
@@ -120,7 +130,7 @@ const SCREENS = {
           <h3>Perks</h3>${bullets(b.perks)}
           <h3>To get the ${b.offer.amount}</h3>${bullets(conditions(b))}
         </details>
-        <button class="button" type="button" data-choose="${b.id}">Choose ${b.code}</button>
+        <div class="actions"><button class="button" type="button" data-choose="${b.id}">Choose ${b.code}</button>${keepButton('accounts', b.id, b.code)}</div>
       </li>`;
     const title = !answered() ? 'Compare accounts'
       : fits.length ? `${fits.length} ${fits.length === 1 ? 'account fits' : 'accounts fit'} you` : 'You need a passport first';
@@ -266,7 +276,7 @@ const SCREENS = {
         <a class="button" href="#cards">Choose cards</a>` : `
         <div class="card"><table>
           <caption>Example cards. Check real details with the bank.</caption>
-          <thead><tr>${picks.map(c => `<th scope="col">${plastic(c)}<span class="card-name">${bankById(c.bank).code} ${c.name}</span></th>`).join('')}</tr></thead>
+          <thead><tr>${picks.map(c => `<th scope="col">${plastic(c)}<span class="card-name">${cardName(c)}</span></th>`).join('')}</tr></thead>
           ${row('Made for', c => `${GROUPS[c.group]}s`)}
           ${row('Yearly fee', c => `<strong class="big">${c.fee}</strong>${c.feeNote}`)}
           ${row('Interest', c => `<strong class="big">${c.rate}</strong>`, 'If you don’t pay the full bill on time')}
@@ -276,6 +286,7 @@ const SCREENS = {
           ${row('You also need', c => c.need)}
         </table></div>
         <a class="button" href="#book">Book a chat about cards</a>
+        ${keepButton('pairs', [...state.picks].sort().join('+'), 'this comparison', 'Save comparison')}
         <a class="button second" href="#cards">Choose other cards</a>`}
       </div>`,
     };
@@ -350,8 +361,9 @@ const SCREENS = {
   },
 
   booked: () => {
-    const { bank, topic, day, hour } = state.booking;
-    const b = bankById(bank || BANKS[0].id);
+    const { bank, topic, day, hour } = state.bookings.find(b => b.id === state.latest)
+      || { bank: BANKS[0].id, topic: 'account', day: nextDays()[0], hour: HOURS[0] }; // opened straight from a link
+    const b = bankById(bank);
     return {
       title: 'Demo chat booked',
       html: `
@@ -361,13 +373,13 @@ const SCREENS = {
         <h1 tabindex="-1">Your demo chat is booked</h1>
         <div class="card">
           ${bankTop(b)}
-          <p class="when">${icon('calendar')}<strong>${day || nextDays()[0]} at ${hour || HOURS[0]}</strong></p>
-          <p class="when">${icon('chat')}${TOPICS[topic || 'account']}</p>
+          <p class="when">${icon('calendar')}<strong>${day} at ${hour}</strong></p>
+          <p class="when">${icon('chat')}${TOPICS[topic]}</p>
         </div>
         <p class="notice"><strong>Nothing was sent.</strong> No one will call you, because this is only a prototype.</p>
+        <a class="button" href="#appointments">See my appointments</a>
         <h2>Book for real</h2>
         ${bankPages([b])}
-        <a class="button second" href="#home">Back to home</a>
       </div>`,
     };
   },
@@ -389,6 +401,8 @@ const SCREENS = {
   },
 };
 
+Object.assign(SCREENS, PROFILE_SCREENS);
+
 /* ---------- Parts that change without reloading the screen ---------- */
 
 const plastic = card => {
@@ -400,14 +414,14 @@ function cardList() {
   return CARDS.filter(c => state.group === 'all' || c.group === state.group).map(c => {
     const picked = state.picks.includes(c.id);
     return `
-    <li class="card credit">
-      <div class="credit-top">${plastic(c)}<div><h2>${bankById(c.bank).code} ${c.name}</h2><span class="tag">${GROUPS[c.group]}</span></div></div>
+    <li class="card credit" id="card-${c.id}">
+      <div class="credit-top">${plastic(c)}<div><h2 tabindex="-1">${cardName(c)}</h2><span class="tag">${GROUPS[c.group]}</span></div></div>
       <dl>
         <div><dt>Yearly fee</dt><dd><strong class="big">${c.fee}</strong>${c.feeNote}</dd></div>
         <div><dt>Interest</dt><dd><strong class="big">${c.rate}</strong>a year</dd></div>
       </dl>
       <ul class="facts"><li>${icon('tick', 'yes')}<span>${c.perk}</span></li><li>${icon('clock')}<span>Credit history: ${lower(c.history)}</span></li></ul>
-      <button class="button second pick" type="button" data-pick="${c.id}" aria-pressed="${picked}">${picked ? `${icon('tick')}Chosen` : 'Compare'}<span class="hidden"> ${bankById(c.bank).code} ${c.name}</span></button>
+      <div class="actions"><button class="button second pick" type="button" data-pick="${c.id}" aria-pressed="${picked}">${picked ? `${icon('tick')}Chosen` : 'Compare'}<span class="hidden"> ${cardName(c)}</span></button>${keepButton('cards', c.id, cardName(c))}</div>
     </li>`;
   }).join('');
 }
@@ -478,7 +492,7 @@ function signUp(step, title, body, next) {
 
 const savedDialog = () => `
   <h2 id="saved-title">Saved for later</h2>
-  <p>You’re on step ${stepNumber(state.saved.step)} of 3 with ${bankById(state.saved.bank).code}. The finished service would email you a link to carry on.</p>
+  <p>You’re on step ${stepNumber(state.saved.step)} of 3 with ${bankById(state.saved.bank).code}. You’ll find it in your profile and on Home.</p>
   <p class="notice">In this prototype, your place is forgotten when you close or refresh the page.</p>
   <button class="button" type="button" data-go-home>Go to home</button>
   <button class="button second" type="button" data-keep-going>Keep going</button>`;
@@ -489,5 +503,6 @@ const TABS = [
   { to: 'accounts', label: 'Compare', icon: 'compare', screens: ['accounts', 'bring', 'cards', 'card-compare'] },
   { to: 'nearby',   label: 'Nearby',  icon: 'pin',     screens: ['nearby'] },
   { to: 'chat',     label: 'Chat',    icon: 'chat',    screens: ['chat', 'helper', 'book', 'booked', 'bank-page'] },
+  { to: 'profile',  label: 'Profile', icon: 'person',  screens: Object.keys(PROFILE_SCREENS) },
 ];
 const tabs = name => TABS.map(t => `<a href="#${t.to}"${t.screens.includes(name) ? ` aria-current="${t.to === name ? 'page' : 'true'}"` : ''}>${icon(t.icon)}${t.label}</a>`).join('');

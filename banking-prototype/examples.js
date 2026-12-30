@@ -98,5 +98,17 @@ const PLACES = {
 const TOPICS = { account: 'Opening an account', id: 'My ID', credit: 'Credit cards', other: 'Something else' };
 const HOURS = ['10:00 am', '1:30 pm', '4:00 pm'];
 
+/* What "Continue as Sam" fills in, so the profile isn't empty. Accounts are bank ids, cards are card ids,
+   and a pair is two card ids joined with "+". inDays counts weekdays from today, and daysAgo is in the past */
+const SAM = {
+  answers: { time: 'under6', program: 'university', ids: ['passport', 'permit'] },
+  saves: { accounts: ['mpl', 'pne'], cards: ['mpl-campus'], pairs: ['mpl-campus+nlb-arrival'] },
+  signUp: { step: 'visit', bank: 'mpl' },
+  bookings: [
+    { bank: 'mpl', topic: 'id', inDays: 2, hour: '1:30 pm' },
+    { bank: 'pne', topic: 'account', daysAgo: 14, hour: '10:00 am' },
+  ],
+};
+
 /* The sign-up form is filled with this person and locked, so nobody types real details. */
 const PERSON = { name: 'Sam Sample', email: 'sam@example.com', address: 'Room 101, Example Residence' };

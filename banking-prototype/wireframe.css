@@ -16,13 +16,15 @@
 .wireframe .switch { background: #DADADA; }
 .wireframe .map { background: #F4F4F4; }
 .wireframe .steps li::before { background: #CFCFCF; } .wireframe .steps .past::before { background: #2E2E2E; } .wireframe .steps .now::before { background: #7A7A7A; }
+.wireframe .parts i { background: #CFCFCF; } .wireframe .parts .on { background: #4A4A4A; }
+.wireframe .avatar { border: 1.5px solid var(--edge); background: #fff; }
 .wireframe .field input { border-color: #A8A8A8; }
 .wireframe .docs { background: #5A5A5A; } .wireframe .docs.no { background: #2E2E2E; } .wireframe .docs.no h2 { color: #fff; }
 .wireframe .tabs { box-shadow: 0 -1px 0 #B4B4B4; }
 .wireframe .switch [aria-current], .wireframe .pin { box-shadow: 0 0 0 1px #8A8A8A; }
 .wireframe dialog::backdrop { background: rgb(40 40 40 / .55); }
 .wireframe .plastic, .wireframe .tray .button { box-shadow: none; }
-.wireframe :is(.button, .option, .notice, .reminder, .heads-up p, .sheet, .tabs, .tabs a, .switch, .switch a, .fee, .offer, .credit dl > div, .docs, .docs ul, .links, .map, .picture, .plastic, .said, .asks button, .search input, .field input, dialog, .pin, .bubble, .tray p, .tiles .icon) { border-radius: 4px; }
+.wireframe :is(.button, .option, .notice, .done, .reminder, .heads-up p, .sheet, .tabs, .tabs a, .switch, .switch a, .fee, .offer, .credit dl > div, .docs, .docs ul, .links, .map, .picture, .plastic, .said, .asks button, .search input, .field input, dialog, .pin, .bubble, .tray p, .tiles .icon) { border-radius: 4px; }
 
 .wireframe .tour::backdrop { background: none; }
 .wireframe .spot { box-shadow: 0 0 0 200vmax rgb(40 40 40 / .42); }

@@ -41,6 +41,12 @@ const tooltip = tour.querySelector('.tooltip');
 const tourTarget = () => document.querySelector(TOUR[tourStep].target);
 const between = (value, low, high) => Math.max(low, Math.min(value, high));
 
+/* The next visit to Home counts as the first one again */
+function forgetTour() {
+  tourShown = false;
+  try { localStorage.removeItem(TOUR_KEY); } catch {}
+}
+
 function startTour() {
   tourShown = true;
   try { localStorage.setItem(TOUR_KEY, 'shown'); } catch {}

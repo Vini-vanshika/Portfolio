@@ -24,6 +24,13 @@ const ICONS = {
   letter: '<rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M3.5 7l8.5 6.5L20.5 7"/>',
   card: '<rect x="2" y="5" width="20" height="14" rx="3"/><circle cx="7.8" cy="10.5" r="1.9"/><path d="M5 16c.4-2 5.2-2 5.6 0M14 10h4.5M14 14h4.5"/>',
   copies: '<rect x="3" y="7" width="12" height="14" rx="2"/><path d="M8 7V4.5A1.5 1.5 0 0 1 9.5 3h10A1.5 1.5 0 0 1 21 4.5v11a1.5 1.5 0 0 1-1.5 1.5H15"/>',
+  person: '<circle cx="12" cy="8" r="4.2"/><path d="M4.2 20.5c.7-4.3 3.9-6.3 7.8-6.3s7.1 2 7.8 6.3"/>',
+  bookmark: '<path d="M7 3.5h10a1.5 1.5 0 0 1 1.5 1.5v15.5L12 16l-6.5 4.5V5A1.5 1.5 0 0 1 7 3.5z"/>',
+  list: '<rect x="4.5" y="3.5" width="15" height="17.5" rx="2.5"/><path d="M8 9l1.2 1.2L11.5 8M8 15l1.2 1.2L11.5 14M14 9.5h2.5M14 15.5h2.5"/>',
+  sliders: '<path d="M3.5 7.5H13M18 7.5h2.5M3.5 16.5H6M11 16.5h9.5"/><circle cx="15.5" cy="7.5" r="2.5"/><circle cx="8.5" cy="16.5" r="2.5"/>',
+  replay: '<path d="M5 12.5a7 7 0 1 0 2.3-5.7L5 9M5 4.5V9h4.5"/>',
+  bin: '<path d="M4.5 7h15M9.5 7V4h5v3M6.5 7l1 13.5h9l1-13.5M10.5 11v5.5M13.5 11v5.5"/>',
+  leave: '<path d="M13.5 4h-7A1.5 1.5 0 0 0 5 5.5v13A1.5 1.5 0 0 0 6.5 20h7M10 12h10.5M17 8.5l3.5 3.5-3.5 3.5"/>',
   expired: '<path d="M19 11V5a2.5 2.5 0 0 0-2.5-2.5h-9A2.5 2.5 0 0 0 5 5v14a2.5 2.5 0 0 0 2.5 2.5H11"/><circle cx="17.5" cy="17.5" r="4.5"/><path d="M17.5 15v2.7l1.7 1"/><circle cx="12" cy="8.5" r="2.5"/>',
 };
 const icon = (name, cls = '') => `<svg class="icon ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name]}</svg>`;
@@ -109,6 +116,26 @@ const PICTURES = {
     ${goose('translate(70 -6) scale(.9)')}
     <g transform="rotate(7 262 116)"><rect x="216" y="86" width="96" height="62" rx="11" fill="#1A5CE6"/><path d="M216 106h96" stroke="#0F2358" stroke-width="11"/><path d="M228 132h26" stroke="#fff" stroke-width="6" stroke-linecap="round"/><circle cx="296" cy="131" r="8" fill="#FF9166"/></g>
     <g stroke-width="7" stroke-linecap="round"><path d="M42 40l8 10M326 34l-8 10" stroke="#FF9166"/><path d="M72 18l3 12M290 14l-3 12M30 84h12M334 84h-12" stroke="#1A5CE6"/></g>
+  </svg>`,
+
+  'name-tag': `
+  <svg class="art" viewBox="0 0 358 200" aria-hidden="true">
+    <circle cx="86" cy="78" r="50" fill="#FFE3D6"/>
+    <path d="M0 176c70-24 150-24 214-8s100 8 144-4v36H0z" fill="#A8CCF8"/>
+    ${goose('translate(22 -6) scale(.9)')}
+    <path d="M236 0l26 62M308 0l-26 62" stroke="#1A5CE6" stroke-width="7"/>
+    <rect x="214" y="58" width="116" height="102" rx="16" fill="#fff"/><path d="M214 88V74a16 16 0 0 1 16-16h84a16 16 0 0 1 16 16v14z" fill="#1A5CE6"/><path d="M262 72h20" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+    <text x="272" y="124" text-anchor="middle" font-family="Gabarito, sans-serif" font-size="30" font-weight="500" fill="#12244F">Sam</text>
+    <path d="M244 142h56" stroke="#FF9166" stroke-width="7" stroke-linecap="round"/>
+  </svg>`,
+
+  calendar: `
+  <svg class="art" viewBox="0 0 358 200" aria-hidden="true">
+    <path d="M0 176c70-24 150-24 214-8s100 8 144-4v36H0z" fill="#A8CCF8"/>
+    ${goose('translate(16 -6) scale(.9)')}
+    <rect x="206" y="44" width="122" height="112" rx="16" fill="#fff"/><path d="M206 78V60a16 16 0 0 1 16-16h90a16 16 0 0 1 16 16v18z" fill="#1A5CE6"/>
+    <path d="M236 34v20M298 34v20" stroke="#0F2358" stroke-width="7" stroke-linecap="round"/>
+    <path d="M230 100h.01M254 100h.01M279 100h.01M304 100h.01M230 120h.01M279 120h.01M304 120h.01M230 140h.01M254 140h.01" stroke="#A8CCF8" stroke-width="12" stroke-linecap="round"/><circle cx="254" cy="120" r="10" fill="#FF9166"/>
   </svg>`,
 
   map: `

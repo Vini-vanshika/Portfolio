@@ -7,6 +7,9 @@ const emptyState = () => ({
   searched: false, branch: '',                               // nearby: the postal code itself is never kept
   booking: { bank: '', topic: '', day: '', hour: '' }, page: '',
   thread: [], subject: 'ID',                                 // the helper
+  user: '', bookings: [], latest: '', moving: '',            // profile: who is using it, their demo chats, the newest and the one being moved
+  saves: { accounts: [], cards: [], pairs: [] }, look: '',   // what they saved, and a saved card to scroll to
+  message: '',                                               // said once at the top of the next screen
 });
 let state = emptyState();
 
@@ -39,14 +42,15 @@ function offerEnds(bank) {
   return `${MONTHS[lastDay.getMonth()]}\u00a0${lastDay.getDate()},\u00a0${lastDay.getFullYear()}`;
 }
 
+const dayLabel = day => `${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][day.getDay()]}, ${MONTHS[day.getMonth()]} ${day.getDate()}`;
+
 /* The next 4 weekdays, for the demo booking. Skips the fixed-date holidays */
 function nextDays() {
   const holidays = ['Jan 1', 'Jul 1', 'Dec 25', 'Dec 26'];
   const days = [];
   for (let day = new Date(); days.length < 4;) {
     day = new Date(day.getFullYear(), day.getMonth(), day.getDate() + 1);
-    const date = `${MONTHS[day.getMonth()]} ${day.getDate()}`;
-    if (day.getDay() % 6 && !holidays.includes(date)) days.push(`${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][day.getDay()]}, ${date}`);
+    if (day.getDay() % 6 && !holidays.includes(dayLabel(day).slice(5))) days.push(dayLabel(day));
   }
   return days;
 }
@@ -68,7 +72,7 @@ function show(moveFocus) {
   // For later screens opened straight from a link
   if (!state.bank) state.bank = BANKS[1].id;
   if (['review', 'done'].includes(name) && !state.place) state.place = 'airport';
-  const { title, html } = SCREENS[name]();
+  const { title, html } = SCREENS[name in PROFILE_SCREENS && !state.user ? 'login' : name]();
   screen.innerHTML = html;
   screen.dataset.name = name;
   tabBar.innerHTML = tabs(name);
@@ -78,8 +82,14 @@ function show(moveFocus) {
   if (tour.open) tour.close();
   if (moveFocus) {
     scrollTo(0, 0);
-    screen.querySelector('h1').focus({ preventScroll: true });
+    (document.getElementById('message') || screen.querySelector('h1')).focus({ preventScroll: true });
+    if (state.look) { // a card opened from Saved
+      const card = document.getElementById(`card-${state.look}`);
+      card.scrollIntoView();
+      card.querySelector('h2').focus({ preventScroll: true });
+    }
   }
+  state.message = state.look = '';
   if (name === 'home' && !tourShown) startTour();
 }
 const go = name => { location.hash = name; };
@@ -141,8 +151,13 @@ screen.addEventListener('submit', event => {
   }
   if (id === 'book-form') {
     const { bank, topic, day, hour } = state.booking;
-    if (allAnswered([['q-bank', bank, 'Choose a bank'], ['q-topic', topic, 'Choose a topic'], ['q-day', day, 'Choose a day'], ['q-hour', hour, 'Choose a time']])) go('booked');
+    if (allAnswered([['q-bank', bank, 'Choose a bank'], ['q-topic', topic, 'Choose a topic'], ['q-day', day, 'Choose a day'], ['q-hour', hour, 'Choose a time']])) {
+      state.latest = addBooking({ bank, topic, day, hour });
+      state.booking = emptyState().booking;
+      go('booked');
+    }
   }
+  if (id === 'move-form') moveBooking(new FormData(event.target));
   if (id === 'postal-form') findBranches();
   if (id === 'ask-form') askTyped();
 });
@@ -153,6 +168,10 @@ screen.addEventListener('click', ({ target }) => {
     if (link.matches('.resume')) state.bank = state.saved.bank; // the saved bank, even if another was chosen since
     if (link.dataset.page) state.page = link.dataset.page;
     if (link.dataset.book) state.booking.bank = link.dataset.book;
+    if (link.dataset.bank) state.bank = link.dataset.bank;
+    if (link.dataset.pair) state.picks = link.dataset.pair.split('+');
+    if (link.dataset.card) { state.look = link.dataset.card; state.group = 'all'; }
+    if (link.dataset.move) state.moving = link.dataset.move;
   }
   const button = target.closest('button');
   if (!button) return;
@@ -163,7 +182,13 @@ screen.addEventListener('click', ({ target }) => {
   if (dataset.ask) ask(ANSWERS[dataset.ask]);
   if ('examplePostal' in dataset) { document.getElementById('postal').value = 'A1A 1A1'; findBranches(); }
   if ('replayTour' in dataset) startTour();
-  if ('restart' in dataset) { state = emptyState(); go('home'); }
+  if ('restart' in dataset) { // the profile and anything saved stay
+    const { answers, bank, place } = emptyState();
+    Object.assign(state, { answers, bank, place });
+    go('home');
+  }
+  if (dataset.keep) keep(button);
+  profileClick(button);
   if ('save' in dataset) {
     state.saved = { step: button.form.dataset.step, bank: state.bank };
     dialog.innerHTML = savedDialog();
@@ -174,6 +199,8 @@ screen.addEventListener('click', ({ target }) => {
 dialog.addEventListener('click', ({ target }) => {
   if ('goHome' in target.dataset) { dialog.close(); go('home'); }
   if ('keepGoing' in target.dataset) dialog.close();
+  if (target.dataset.confirmCancel) { dialog.close(); cancelBooking(target.dataset.confirmCancel); }
+  if ('confirmReset' in target.dataset) { dialog.close(); resetDemo(); }
 });
 
 /* ---------- Credit cards ---------- */
