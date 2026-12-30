@@ -1,0 +1,26 @@
+/* Loaded after style.css by wireframes.html. Same screens and layout, with greys only,
+   square corners, and crossed boxes where pictures and logos go. */
+.wireframe {
+  --ink: #2E2E2E; --muted: #575757; --edge: #7A7A7A; --line: #CFCFCF;
+  --ground: #E6E6E6; --sign: #DEDEDE; --sign-pale: #EDEDED;
+  --yes: #5A5A5A; --yes-pale: #EDEDED; --no: #2E2E2E; --no-pale: #EDEDED;
+  --round: 2px;
+  --x: linear-gradient(to top right, transparent calc(50% - .8px), var(--edge) calc(50% - .8px) calc(50% + .8px), transparent calc(50% + .8px)),
+       linear-gradient(to bottom right, transparent calc(50% - .8px), var(--edge) calc(50% - .8px) calc(50% + .8px), transparent calc(50% + .8px));
+}
+.wireframe .strip { background: #3A3A3A; }
+.wireframe .button:not(.second) { border-color: #4A4A4A; background: #4A4A4A; }
+.wireframe .notice, .wireframe .tag:not(.yes, .no, .need) { background: #EDEDED; }
+.wireframe .field input { background: #F7F7F7; }
+.wireframe dialog { border-radius: 4px; }
+.wireframe dialog::backdrop { background: rgb(40 40 40 / .6); }
+.wireframe .tag { border: 1px solid var(--edge); border-radius: 2px; background: #fff; color: var(--ink); }
+.wireframe .option input:checked::before { background: #fff; }
+.wireframe .option input[type=checkbox] { border-radius: 2px; }
+
+/* Pictures and logos become crossed boxes */
+.wireframe .logo, .wireframe .doc { border: 1.5px solid var(--edge); background: var(--x), #fff; }
+.wireframe .logo > *, .wireframe .doc > * { display: none; }
+.wireframe .picture { min-height: 230px; margin: 8px 0 12px; border: 1.5px solid var(--edge); background: var(--x), #F4F4F4; }
+.wireframe .art { display: none; }
+.wireframe .picture::after { content: "Picture: accepted and refused ID"; padding: 6px 12px; background: #F4F4F4; font-weight: 600; text-align: center; }
