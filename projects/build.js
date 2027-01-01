@@ -178,7 +178,7 @@ function page(project, next) {
   </nav>
 
   <nav class="contents" aria-labelledby="contents-title">
-    <p id="contents-title">Contents</p>
+    <p class="label" id="contents-title">Contents</p>
     <ul>
       ${contents.join('\n      ')}
     </ul>
