@@ -32,7 +32,7 @@ How might we show newcomer students which accounts they can open, what to bring 
 
 ## Design decisions
 1. ID rules are unclear -> a three-question check, then a "Bring these" list. Image: screens/02-quick-check.png
-2. A student card did not work -> a "Won't be accepted" list that flags items the student already has. Image: screens/04-what-to-bring.png
+2. A student card did not work -> a "Won't be accepted" list that flags items the student already has. Image: screens/09-wont-be-accepted.png
 3. Banks are hard to compare -> one card per bank with fee, offer and ID up front. Image: screens/03-matching-accounts.png
 4. Offers get missed -> welcome offers with end dates and conditions. Image: screens/03-matching-accounts.png
 
@@ -52,6 +52,7 @@ How might we show newcomer students which accounts they can open, what to bring 
 - screens/06-find-a-branch.png | Find a branch
 - screens/07-ai-helper.png | AI helper (demo, prepared answers)
 - screens/08-profile.png | Profile (sample student)
+- screens/09-wont-be-accepted.png | Won't be accepted
 
 ## How it changed
 The first version worked, but it was hard to scan and felt generic. These changes came from design reviews.

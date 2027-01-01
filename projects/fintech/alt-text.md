@@ -11,3 +11,4 @@ Read aloud by screen readers. One line per picture: file | description
 - screens/06-find-a-branch.png | Find a branch screen. A postal code search above an example map with made-up bank branches around a "You" marker.
 - screens/07-ai-helper.png | AI helper screen, marked "Demo". A note says it is not a live AI, followed by a greeting and suggested questions such as "Can I use my student card?"
 - screens/08-profile.png | Profile screen for a sample student, "Hi, Sam!", with Appointments, Saved, My ID checklist and Settings.
+- screens/09-wont-be-accepted.png | Lower part of the What to bring screen. The "Won't be accepted" list has a student card, marked "Yours won't work here", photos or copies, and an expired passport. Below it, a note says a letter from your school is still needed.
