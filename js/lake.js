@@ -246,7 +246,7 @@
     function choose(isle, fromTag, instant) {
       chosen = isle; light(isle);
       title.textContent = tags.get(isle).textContent.trim();
-      enter.href = `pages/${isle.id}.html`;
+      enter.href = document.querySelector(`.projects [data-page="${isle.id}"]`).href; // the same page as in the plain list
       visit.hidden = false; visit.dataset.isle = isle.id;
       root.classList.add('visiting');
       glideTo(frameIsle(isle), instant);

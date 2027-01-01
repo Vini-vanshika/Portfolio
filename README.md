@@ -1,9 +1,11 @@
 # Portfolio
 
-Vanshika's portfolio: a 3D lake with a cottage for each kind of project. Plain HTML, CSS and JavaScript, with no build step: open `index.html`.
+Vanshika's portfolio: a 3D lake with a cottage for each kind of project. Plain HTML, CSS and JavaScript: open `index.html`. Nothing needs building except the case study pages, and only after you change their words or pictures (see below).
 
-- `index.html`: the menu, the 3D stage, and the plain project list shown when 3D can't run
-- `pages/`: one placeholder page per cottage and menu link
+- `index.html`: the menu, the 3D stage, and the plain project list shown when 3D can't run. The links in that list are also where "Step inside" goes
+- `projects/`: a folder per case study, and `build.js`, the one layout they all share
+- `pages/`: placeholder pages for the menu links and for cottages without a case study yet
+- `css/case-study.css` and `js/case-study.js`: the look of every case study, its sticky menu and its carousel
 - `css/style.css`: fonts, the colours for sunrise and sunset, and the inner pages
 - `css/lake.css`: the opening screen
 - `js/mode.js`: the Sunrise and Sunset switch, remembered between visits
@@ -15,6 +17,23 @@ Vanshika's portfolio: a 3D lake with a cottage for each kind of project. Plain H
 - `js/kenney-models.js`: the CC0 models, packed so the page also opens straight from disk
 - `js/vendor/three.custom.min.js`: Three.js r188, only the parts used here
 - `CREDITS.md`: models, licences and sources
+
+## Case studies
+
+Each folder in `projects/` holds one project:
+
+- `content.md`: all the words, used exactly as written
+- `alt-text.md`: a description of each picture for screen readers
+- `header.jpg`, `screens/` and `prototype.html`
+- `index.html`: the finished page. Don't edit this one, it is replaced each time
+
+After changing words or pictures, run this (it needs [Node.js](https://nodejs.org)):
+
+```bash
+node projects/build.js
+```
+
+To add Gaming or E-commerce, make `projects/gaming/` or `projects/ecommerce/` with the same files and the same `##` headings (leave out any section you don't need), run the command, and point that project's link in the plain list in `index.html` to `projects/gaming/index.html` or `projects/ecommerce/index.html`. The "Next project" link appears by itself once there are two.
 
 ## Changing the paintings
 
