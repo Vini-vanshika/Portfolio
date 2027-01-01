@@ -18,7 +18,7 @@ Made for this project: the cottages, islands, bridges, birches, maples, willows,
 ## Code and type
 
 - [Three.js](https://threejs.org) r188, MIT (`js/vendor/three.LICENSE.txt`)
-- Fredoka and Nunito, SIL Open Font License (`assets/fonts/OFL-Fredoka.txt`, `assets/fonts/OFL-Nunito.txt`)
+- Fredoka, Nunito and Instrument Sans, SIL Open Font License (`assets/fonts/OFL-Fredoka.txt`, `assets/fonts/OFL-Nunito.txt`, `assets/fonts/OFL-InstrumentSans.txt`)
 
 ## Paintings
 

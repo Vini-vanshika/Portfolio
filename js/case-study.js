@@ -1,28 +1,29 @@
-// Case study pages: marks the current section in the sticky menu, and runs the screen carousel.
-// Without this the menu still jumps and the carousel still swipes.
+// Case study pages: marks the current section in Contents, and runs the screen carousel.
+// Without this Contents stays at the top of the page and the carousel still swipes.
 (() => {
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const onFrame = (job) => { let waiting = false; return () => { if (!waiting) { waiting = true; requestAnimationFrame(() => { waiting = false; job(); }); } }; };
 
-  /* --------------------------------------------------------- Sticky menu */
+  /* ------------------------------------------------------------ Contents */
 
-  const row = document.querySelector('.jump ul'), links = [...row.querySelectorAll('a')], sections = links.map((a) => document.querySelector(a.hash));
+  const list = document.querySelector('.contents'), links = [...list.querySelectorAll('a')], sections = links.map((a) => document.querySelector(a.hash)), cover = document.querySelector('.cover');
   let current = null, picked = -1;
   const mark = () => {
+    const box = list.getBoundingClientRect(), image = cover.getBoundingClientRect();
+    list.classList.toggle('behind', image.top < box.bottom && image.bottom > box.top && image.right > box.left);
     const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
     const i = picked >= 0 ? picked : atEnd ? links.length - 1 : sections.findLastIndex((section) => section.getBoundingClientRect().top < innerHeight * 0.4);
     if (links[i] === current) return;
     current?.removeAttribute('aria-current');
     current = links[i] || null;
     current?.setAttribute('aria-current', 'true');
-    const tab = (current || links[0]).parentElement;
-    row.scrollTo({ left: tab.offsetLeft - (row.clientWidth - tab.offsetWidth) / 2, behavior: calm.matches ? 'instant' : 'smooth' });
   };
   // The last sections are too short to reach the top, so a chosen one stays marked until the visitor scrolls on
   links.forEach((a, i) => a.addEventListener('click', () => { picked = i; mark(); }));
   for (const type of ['wheel', 'touchmove', 'keydown', 'pointerdown']) addEventListener(type, () => { picked = -1; }, { passive: true });
   addEventListener('scroll', onFrame(mark), { passive: true });
   addEventListener('resize', onFrame(mark));
+  document.documentElement.classList.add('js');
   mark();
 
   /* ------------------------------------------------------------ Carousel */
@@ -30,7 +31,7 @@
   const box = document.querySelector('.carousel');
   if (!box) return;
   const track = box.querySelector('.track'), slides = [...track.children], controls = box.querySelector('.controls'), dots = box.querySelector('.dots'), status = box.querySelector('[role="status"]');
-  const steps = [...controls.querySelectorAll('.step')], name = (slide) => slide.querySelector('figcaption').textContent;
+  const steps = [...controls.querySelectorAll('.step')], name = (slide) => slide.querySelector('.name').textContent;
   let stops = [], now = 0, going = false, rest;
 
   // Where the row can come to rest. Wide windows show several screens at once, so they need fewer stops (and dots).

@@ -1,160 +1,175 @@
 <!doctype html>
 <!-- Made by projects/build.js from content.md and alt-text.md. Change those, then run: node projects/build.js -->
-<html lang="en" class="case">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Helping new students open a bank account – Vanshika, AI Product Designer</title>
   <meta name="description" content="I designed a mobile concept that helps international students see which bank account fits them and what ID to bring, before they visit a bank.">
-  <meta name="theme-color" content="#A9CCE4">
+  <meta name="theme-color" content="#111111">
   <link rel="icon" href="../../assets/icons/favicon.svg" type="image/svg+xml">
-  <link rel="preload" href="../../assets/fonts/fredoka-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../../css/style.css">
+  <link rel="preload" href="../../assets/fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../../css/case-study.css">
-  <script src="../../js/mode.js"></script>
   <script src="../../js/case-study.js" defer></script>
 </head>
 <body>
-  <header>
-    <a class="back" href="../../index.html#fintech"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#5B4636" d="M16 4h2.6v7H16z"/><path fill="#33624E" d="M12 1.5 23.5 22H.5Z"/><path fill="#C99F70" d="m12 7.5 7.8 14.5H4.2Z"/><path fill="#FFC870" d="m12 9 3 5.5H9ZM10 16h4v6h-4z"/></svg><span>Back to the lake</span></a>
-  </header>
+  <nav class="home" aria-label="Portfolio">
+    <a href="../../index.html#fintech">Back to the lake</a>
+  </nav>
+
+  <nav class="contents" aria-labelledby="contents-title">
+    <p id="contents-title">Contents</p>
+    <ul>
+      <li><a href="#problem">The problem</a></li>
+      <li><a href="#question">The question</a></li>
+      <li><a href="#design-decisions">Design decisions</a></li>
+      <li><a href="#main-flow">Main flow</a></li>
+      <li><a href="#screens">Screens</a></li>
+      <li><a href="#how-it-changed">How it changed</a></li>
+      <li><a href="#walkthrough">Walkthrough</a></li>
+      <li><a href="#limits-and-next-steps">Limits and next steps</a></li>
+      <li><a href="#learned">What I learned</a></li>
+    </ul>
+  </nav>
+
   <main>
     <header>
-      <img src="header.jpg" width="1600" height="900" alt="Three phones showing the prototype: a &quot;What to bring&quot; list, a home screen with a goose in a scarf beside a suitcase, and a screen of matching accounts." class="cover" fetchpriority="high">
-      <p class="category">Fintech · Product design concept</p>
       <h1>Helping new students open a bank account</h1>
-      <p class="summary">I designed a mobile concept that helps international students see which bank account fits them and what ID to bring, before they visit a bank.</p>
+      <p>Fintech · Product design concept</p>
+      <img src="header-dark.jpg" width="2400" height="1350" alt="Three phones on a dark background with a blue glow, showing the prototype: a &quot;What to bring&quot; list, a home screen with a goose in a scarf beside a suitcase, and a screen of matching accounts." class="cover" fetchpriority="high">
     </header>
 
-    <dl class="facts">
-      <div><dt>My role</dt><dd>research, product decisions and design direction. I built the prototype with Claude Code.</dd></div>
-      <div><dt>Timeline</dt><dd>1 week</dd></div>
-      <div><dt>Team</dt><dd>solo</dd></div>
-      <div><dt>Tools</dt><dd>interviews, Claude and Claude Code</dd></div>
-      <div><dt>Outcome</dt><dd>a clickable prototype, ready for user testing</dd></div>
-      <div><dt>Type</dt><dd>self-directed concept with made-up banks, not affiliated with any real bank</dd></div>
-    </dl>
-
-    <a class="go" href="prototype.html" target="_blank" rel="noopener">View prototype<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 16 17 7m-7.5-.5H17.5v8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="unseen"> (opens in a new tab)</span></a>
+    <div class="about">
+      <dl>
+        <div><dt class="label">My role</dt><dd>Research, product decisions and design direction. I built the prototype with Claude Code.</dd></div>
+        <div><dt class="label">Timeline</dt><dd>1 week</dd></div>
+        <div><dt class="label">Team</dt><dd>Solo</dd></div>
+        <div><dt class="label">Tools</dt><dd>Interviews, Claude and Claude Code</dd></div>
+      </dl>
+      <dl>
+        <div class="overview"><dt class="label">Overview</dt><dd>I designed a mobile concept that helps international students see which bank account fits them and what ID to bring, before they visit a bank.</dd></div>
+        <div><dt class="label">Outcome</dt><dd>A clickable prototype, ready for user testing</dd></div>
+        <div><dt class="label">Type</dt><dd>Self-directed concept with made-up banks, not affiliated with any real bank</dd></div>
+      </dl>
+      <a class="go" href="prototype.html" target="_blank" rel="noopener">View prototype<span class="unseen"> (opens in a new tab)</span></a>
+    </div>
 
     <div class="story">
-      <nav class="jump" aria-label="On this page">
-        <ul>
-          <li><a href="#problem">Problem</a></li>
-          <li><a href="#decisions">Decisions</a></li>
-          <li><a href="#flow">Flow</a></li>
-          <li><a href="#screens">Screens</a></li>
-          <li><a href="#changes">Changes</a></li>
-          <li><a href="#walkthrough">Walkthrough</a></li>
-          <li><a href="#limits">Limits</a></li>
-          <li><a href="#learned">Learned</a></li>
-        </ul>
-      </nav>
 
-      <section class="split problem" id="problem" aria-labelledby="problem-title">
-        <h2 id="problem-title">The problem</h2>
+      <section id="problem" aria-labelledby="problem-title">
+        <h2 class="label" id="problem-title">The problem</h2>
+        <p class="headline">New students have to choose a bank and prove who they are while the information is hard to find.</p>
         <div class="words">
-          <p>New students have to choose a bank and prove who they are while the information is hard to find.</p>
           <p>I interviewed 3 international students in Ottawa: two came for a master's and one for a diploma.</p>
         </div>
         <ul class="quotes">
           <li>
+            <h3 class="label">P1</h3>
             <blockquote>"I wish at the airport they would give us something that tells us about student accounts and what all banks offer."</blockquote>
-            <h3>P1</h3>
             <p><strong>What got in the way:</strong> felt the bank for their GIC was chosen for them, and wanted to compare student accounts.</p>
           </li>
           <li>
+            <h3 class="label">P2</h3>
             <blockquote>"I wish the websites were clear about what ID's as an international student within 6-month range is valid."</blockquote>
-            <h3>P2</h3>
             <p><strong>What got in the way:</strong> visited several banks; a student card did not work as ID.</p>
           </li>
           <li>
+            <h3 class="label">P3</h3>
             <blockquote>"I wish that universities or colleges that we are attending, they would tell us about resources."</blockquote>
-            <h3>P3</h3>
             <p><strong>What got in the way:</strong> did not know about welcome offers.</p>
           </li>
         </ul>
       </section>
 
-      <section class="question" aria-labelledby="question-title">
-        <h2 id="question-title">The question</h2>
-        <p>How might we show newcomer students which accounts they can open, what to bring and what they will get, before they visit a bank?</p>
-        <svg class="shore" viewBox="0 0 210 110" aria-hidden="true"><path fill="#557F66" d="m24 40 15 30h-8l12 32H5l12-32H9Z"/><path fill="#3F6B57" d="m184 18 19 42h-10l16 42h-50l16-42h-10Z"/><path fill="#5B4636" d="M124 20h12v34h-12z"/><path fill="#33624E" d="m102 6 56 92h-13L102 27 59 98H46Z"/><path fill="#C99F70" d="m102 27 43 71H59Z"/><path fill="#FFC870" d="m102 35 17 28H85ZM76 78h12v12H76zM116 78h12v12h-12z"/><path fill="#7A5637" d="M93 72h18v26H93zM101 35h2v28h-2z"/><path fill="#A97F58" d="M38 98h128v7H38z"/></svg>
+      <section id="question" aria-labelledby="question-title" class="question">
+        <h2 class="label" id="question-title">The question</h2>
+        <p class="headline">How might we show newcomer students which accounts they can open, what to bring and what they will get, before they visit a bank?</p>
       </section>
 
-      <section class="decisions" id="decisions" aria-labelledby="decisions-title">
-        <h2 id="decisions-title">Design decisions</h2>
+      <section id="design-decisions" aria-labelledby="design-decisions-title" class="decisions">
+        <h2 class="label" id="design-decisions-title">Design decisions</h2>
+        <div class="decision">
+          <div class="choices">
+            <div>
+              <h3 class="headline">ID rules are unclear</h3>
+              <p>a three-question check, then a "Bring these" list.</p>
+            </div>
+          </div>
+          <figure>
+            <div class="panel"><div class="phone"><img src="screens/02-quick-check.png" width="780" height="1688" alt="Quick check screen. It asks how long you have been in Canada, what you are studying and which of the listed items you have." loading="lazy" decoding="async"></div></div>
+            <figcaption><span class="number">0.1</span> <span class="tag">Image</span> <span class="name">Quick check</span></figcaption>
+          </figure>
+        </div>
+        <div class="decision">
+          <div class="choices">
+            <div>
+              <h3 class="headline">A student card did not work</h3>
+              <p>a "Won't be accepted" list that flags items the student already has.</p>
+            </div>
+          </div>
+          <figure>
+            <div class="panel"><div class="phone"><img src="screens/04-what-to-bring.png" width="780" height="1688" alt="What to bring screen for the made-up Maple Trust. The &quot;Bring these&quot; list has a passport, a study permit and a letter from your school, each with a label saying whether you have it." loading="lazy" decoding="async"></div></div>
+            <figcaption><span class="number">0.2</span> <span class="tag">Image</span> <span class="name">What to bring</span></figcaption>
+          </figure>
+        </div>
+        <div class="decision">
+          <div class="choices">
+            <div>
+              <h3 class="headline">Banks are hard to compare</h3>
+              <p>one card per bank with fee, offer and ID up front.</p>
+            </div>
+            <div>
+              <h3 class="headline">Offers get missed</h3>
+              <p>welcome offers with end dates and conditions.</p>
+            </div>
+          </div>
+          <figure>
+            <div class="panel"><div class="phone"><img src="screens/03-matching-accounts.png" width="780" height="1688" alt="Matching accounts screen, titled &quot;4 accounts fit you&quot;. A card for the made-up Lakeside Bank shows its monthly fee, a welcome offer with an end date, and the ID you need." loading="lazy" decoding="async"></div></div>
+            <figcaption><span class="number">0.3</span> <span class="tag">Image</span> <span class="name">Matching accounts</span></figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section id="main-flow" aria-labelledby="main-flow-title" class="flow">
+        <h2 class="label" id="main-flow-title">Main flow</h2>
         <ol>
-          <li>
-            <div class="words">
-              <h3>ID rules are unclear</h3>
-              <p><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>a three-question check, then a "Bring these" list.</span></p>
-            </div>
-            <div class="phone"><img src="screens/02-quick-check.png" width="780" height="1688" alt="Quick check screen. It asks how long you have been in Canada, what you are studying and which of the listed items you have." loading="lazy" decoding="async"></div>
-          </li>
-          <li>
-            <div class="words">
-              <h3>A student card did not work</h3>
-              <p><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>a "Won't be accepted" list that flags items the student already has.</span></p>
-            </div>
-            <div class="phone"><img src="screens/04-what-to-bring.png" width="780" height="1688" alt="What to bring screen for the made-up Maple Trust. The &quot;Bring these&quot; list has a passport, a study permit and a letter from your school, each with a label saying whether you have it." loading="lazy" decoding="async"></div>
-          </li>
-          <li>
-            <div class="words">
-              <h3>Banks are hard to compare</h3>
-              <p><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>one card per bank with fee, offer and ID up front.</span></p>
-            </div>
-            <div class="phone"><img src="screens/03-matching-accounts.png" width="780" height="1688" alt="Matching accounts screen, titled &quot;4 accounts fit you&quot;. A card for the made-up Lakeside Bank shows its monthly fee, a welcome offer with an end date, and the ID you need." loading="lazy" decoding="async"></div>
-          </li>
-          <li>
-            <div class="words">
-              <h3>Offers get missed</h3>
-              <p><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>welcome offers with end dates and conditions.</span></p>
-            </div>
-            <div class="phone"><img src="screens/03-matching-accounts.png" width="780" height="1688" alt="Matching accounts screen, titled &quot;4 accounts fit you&quot;. A card for the made-up Lakeside Bank shows its monthly fee, a welcome offer with an end date, and the ID you need." loading="lazy" decoding="async"></div>
-          </li>
+          <li><span aria-hidden="true">1</span><p>Start with "Check what I need".</p></li>
+          <li><span aria-hidden="true">2</span><p>Answer three questions.</p></li>
+          <li><span aria-hidden="true">3</span><p>Compare matching accounts.</p></li>
+          <li><span aria-hidden="true">4</span><p>See what to bring and what is missing.</p></li>
+          <li><span aria-hidden="true">5</span><p>Fill in a short sign-up, with "Save for later".</p></li>
         </ol>
       </section>
 
-      <section class="flow" id="flow" aria-labelledby="flow-title">
-        <h2 id="flow-title">Main flow</h2>
-        <ol>
-          <li><b aria-hidden="true">1</b><p>Start with "Check what I need".</p></li>
-          <li><b aria-hidden="true">2</b><p>Answer three questions.</p></li>
-          <li><b aria-hidden="true">3</b><p>Compare matching accounts.</p></li>
-          <li><b aria-hidden="true">4</b><p>See what to bring and what is missing.</p></li>
-          <li><b aria-hidden="true">5</b><p>Fill in a short sign-up, with "Save for later".</p></li>
-        </ol>
-      </section>
-
-      <section class="screens" id="screens" aria-labelledby="screens-title">
-        <h2 id="screens-title">Screens</h2>
+      <section id="screens" aria-labelledby="screens-title" class="screens">
+        <h2 class="label" id="screens-title">Screens</h2>
+        <p class="headline">A clickable prototype, ready for user testing</p>
         <div class="carousel">
-          <ul class="track" tabindex="0" role="list" aria-label="Screens. Use the left and right arrow keys.">
-            <li><figure><div class="phone"><img src="screens/01-home.png" width="780" height="1688" alt="Home screen. &quot;Hello, and welcome!&quot; above a goose in a scarf with a suitcase, a city and a plane, then a &quot;Check what I need&quot; button." loading="lazy" decoding="async"></div><figcaption>Home</figcaption></figure></li>
-            <li><figure><div class="phone"><img src="screens/02-quick-check.png" width="780" height="1688" alt="Quick check screen. It asks how long you have been in Canada, what you are studying and which of the listed items you have." loading="lazy" decoding="async"></div><figcaption>Quick check</figcaption></figure></li>
-            <li><figure><div class="phone"><img src="screens/03-matching-accounts.png" width="780" height="1688" alt="Matching accounts screen, titled &quot;4 accounts fit you&quot;. A card for the made-up Lakeside Bank shows its monthly fee, a welcome offer with an end date, and the ID you need." loading="lazy" decoding="async"></div><figcaption>Matching accounts</figcaption></figure></li>
-            <li><figure><div class="phone"><img src="screens/04-what-to-bring.png" width="780" height="1688" alt="What to bring screen for the made-up Maple Trust. The &quot;Bring these&quot; list has a passport, a study permit and a letter from your school, each with a label saying whether you have it." loading="lazy" decoding="async"></div><figcaption>What to bring</figcaption></figure></li>
-            <li><figure><div class="phone"><img src="screens/05-credit-cards.png" width="780" height="1688" alt="Credit cards screen with All, Student and Newcomer filters. An example student card shows its yearly fee and interest, with Compare and Save buttons." loading="lazy" decoding="async"></div><figcaption>Credit cards</figcaption></figure></li>
-            <li><figure><div class="phone"><img src="screens/06-find-a-branch.png" width="780" height="1688" alt="Find a branch screen. A postal code search above an example map with made-up bank branches around a &quot;You&quot; marker." loading="lazy" decoding="async"></div><figcaption>Find a branch</figcaption></figure></li>
-            <li><figure><div class="phone"><img src="screens/07-ai-helper.png" width="780" height="1688" alt="AI helper screen, marked &quot;Demo&quot;. A note says it is not a live AI, followed by a greeting and suggested questions such as &quot;Can I use my student card?&quot;" loading="lazy" decoding="async"></div><figcaption>AI helper (demo, prepared answers)</figcaption></figure></li>
-            <li><figure><div class="phone"><img src="screens/08-profile.png" width="780" height="1688" alt="Profile screen for a sample student, &quot;Hi, Sam!&quot;, with Appointments, Saved, My ID checklist and Settings." loading="lazy" decoding="async"></div><figcaption>Profile (sample student)</figcaption></figure></li>
-          </ul>
+          <div class="panel">
+            <ul class="track" tabindex="0" role="list" aria-label="Screens. Use the left and right arrow keys.">
+              <li><figure><div class="phone"><img src="screens/01-home.png" width="780" height="1688" alt="Home screen. &quot;Hello, and welcome!&quot; above a goose in a scarf with a suitcase, a city and a plane, then a &quot;Check what I need&quot; button." loading="lazy" decoding="async"></div><figcaption><span class="number">0.4</span> <span class="tag">Image</span> <span class="name">Home</span></figcaption></figure></li>
+              <li><figure><div class="phone"><img src="screens/05-credit-cards.png" width="780" height="1688" alt="Credit cards screen with All, Student and Newcomer filters. An example student card shows its yearly fee and interest, with Compare and Save buttons." loading="lazy" decoding="async"></div><figcaption><span class="number">0.5</span> <span class="tag">Image</span> <span class="name">Credit cards</span></figcaption></figure></li>
+              <li><figure><div class="phone"><img src="screens/06-find-a-branch.png" width="780" height="1688" alt="Find a branch screen. A postal code search above an example map with made-up bank branches around a &quot;You&quot; marker." loading="lazy" decoding="async"></div><figcaption><span class="number">0.6</span> <span class="tag">Image</span> <span class="name">Find a branch</span></figcaption></figure></li>
+              <li><figure><div class="phone"><img src="screens/07-ai-helper.png" width="780" height="1688" alt="AI helper screen, marked &quot;Demo&quot;. A note says it is not a live AI, followed by a greeting and suggested questions such as &quot;Can I use my student card?&quot;" loading="lazy" decoding="async"></div><figcaption><span class="number">0.7</span> <span class="tag">Image</span> <span class="name">AI helper (demo, prepared answers)</span></figcaption></figure></li>
+              <li><figure><div class="phone"><img src="screens/08-profile.png" width="780" height="1688" alt="Profile screen for a sample student, &quot;Hi, Sam!&quot;, with Appointments, Saved, My ID checklist and Settings." loading="lazy" decoding="async"></div><figcaption><span class="number">0.8</span> <span class="tag">Image</span> <span class="name">Profile (sample student)</span></figcaption></figure></li>
+            </ul>
+          </div>
           <div class="controls" hidden>
-            <button type="button" class="step" data-step="-1" aria-label="Previous screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <button type="button" class="step" data-step="-1" aria-label="Previous screen">Previous</button>
             <div class="dots"></div>
-            <button type="button" class="step" data-step="1" aria-label="Next screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <button type="button" class="step" data-step="1" aria-label="Next screen">Next</button>
           </div>
           <p class="unseen" role="status"></p>
         </div>
       </section>
 
-      <section class="split" id="changes" aria-labelledby="changes-title">
-        <h2 id="changes-title">How it changed</h2>
+      <section id="how-it-changed" aria-labelledby="how-it-changed-title">
+        <h2 class="label" id="how-it-changed-title">How it changed</h2>
+        <p class="headline">The first version worked, but it was hard to scan and felt generic.</p>
         <div class="words">
-          <p>The first version worked, but it was hard to scan and felt generic. These changes came from design reviews.</p>
+          <p>These changes came from design reviews.</p>
           <table>
-            <thead><tr><th scope="col">Before</th><th scope="col">After</th></tr></thead>
+            <thead><tr><th scope="col" class="label">Before</th><th scope="col" class="label">After</th></tr></thead>
             <tbody>
               <tr><td>Three narrow columns of small text</td><td>One card per bank, with extra details that open on tap</td></tr>
               <tr><td>ID rules differed between two screens</td><td>The same rules on both</td></tr>
@@ -169,10 +184,11 @@
         </div>
       </section>
 
-      <section class="split" id="walkthrough" aria-labelledby="walkthrough-title">
-        <h2 id="walkthrough-title">Walkthrough</h2>
+      <section id="walkthrough" aria-labelledby="walkthrough-title">
+        <h2 class="label" id="walkthrough-title">Walkthrough</h2>
+        <p class="headline">A review of the prototype, with no users, found that the main tasks are supported.</p>
         <div class="words">
-          <p>A review of the prototype, with no users, found that the main tasks are supported. It also raised three risks.</p>
+          <p>It also raised three risks.</p>
           <ul>
             <li><strong>Student card rule may be hard to find:</strong> can students find it without help?</li>
             <li><strong>Document status may be unclear:</strong> added a short explanation of each status. Still to check with students.</li>
@@ -181,10 +197,10 @@
         </div>
       </section>
 
-      <section class="split" id="limits" aria-labelledby="limits-title">
-        <h2 id="limits-title">Limits and next steps</h2>
+      <section id="limits-and-next-steps" aria-labelledby="limits-and-next-steps-title">
+        <h2 class="label" id="limits-and-next-steps-title">Limits and next steps</h2>
+        <p class="headline">This is a concept based on a small sample.</p>
         <div class="words">
-          <p>This is a concept based on a small sample.</p>
           <ul>
             <li>Banks, fees, offers and ID rules are made-up examples.</li>
             <li>The AI helper uses prepared answers, and booking sends nothing.</li>
@@ -193,10 +209,11 @@
         </div>
       </section>
 
-      <section class="split" id="learned" aria-labelledby="learned-title">
-        <h2 id="learned-title">What I learned</h2>
+      <section id="learned" aria-labelledby="learned-title">
+        <h2 class="label" id="learned-title">What I learned</h2>
+        <p class="headline">There are often gaps in the information international students get.</p>
         <div class="words">
-          <p>There are often gaps in the information international students get. Working on this showed me that if I had had a tool like this, I would definitely have used it.</p>
+          <p>Working on this showed me that if I had had a tool like this, I would definitely have used it.</p>
           <p>It also helped me understand banking fees and interest rates. Many students arrive at 18 or 19 with no prior knowledge of banking, so this information needs to be simple and easy to find.</p>
         </div>
       </section>

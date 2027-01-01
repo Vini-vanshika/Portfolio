@@ -2,7 +2,7 @@
 
 Read aloud by screen readers. One line per picture: file | description
 
-- header.jpg | Three phones showing the prototype: a "What to bring" list, a home screen with a goose in a scarf beside a suitcase, and a screen of matching accounts.
+- header-dark.jpg | Three phones on a dark background with a blue glow, showing the prototype: a "What to bring" list, a home screen with a goose in a scarf beside a suitcase, and a screen of matching accounts.
 - screens/01-home.png | Home screen. "Hello, and welcome!" above a goose in a scarf with a suitcase, a city and a plane, then a "Check what I need" button.
 - screens/02-quick-check.png | Quick check screen. It asks how long you have been in Canada, what you are studying and which of the listed items you have.
 - screens/03-matching-accounts.png | Matching accounts screen, titled "4 accounts fit you". A card for the made-up Lakeside Bank shows its monthly fee, a welcome offer with an end date, and the ID you need.
